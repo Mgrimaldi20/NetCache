@@ -1,6 +1,7 @@
 #include <fstream>
 #include <system_error>
 #include <print>
+#include <utility>
 
 #include "CvarSystem.h"
 
@@ -101,22 +102,12 @@ CvarSystem &CvarSystem::Register(std::string name, Cvar defvalue)
 	const auto &varname = it->first;
 	const auto &value = it->second;
 
-	const auto FormatVal = [](const CvarSystem::Cvar &val)
+	const auto FormatVal = [](const Cvar &val)
 	{
-		return std::visit(
-			Overloaded
-			{
-				[](const bool b)
-				{
-					return std::string(b ? "true" : "false");
-				},
-				[](const auto scalar)
-				{
-					std::to_string(scalar);
-				},
-				[](const std::string &s) { return s; }
-			},
-			val.value
+		return val.Visit(
+			[](const bool b) { return std::string(b ? "true" : "false"); },
+			[](const auto scalar) { return std::to_string(scalar); },
+			[](const std::string &s) { return s; }
 		);
 	};
 
@@ -135,7 +126,7 @@ void CvarSystem::Register(std::vector<std::pair<std::string, Cvar>> elems)
 		Register(std::move(key), std::move(val));
 }
 
-std::optional<std::reference_wrapper<const CvarSystem::Cvar>> CvarSystem::Fetch(std::string_view name)
+std::optional<std::reference_wrapper<const Cvar>> CvarSystem::Fetch(std::string_view name)
 {
 	std::shared_lock lock(mtx);
 
@@ -150,9 +141,9 @@ std::optional<std::reference_wrapper<const CvarSystem::Cvar>> CvarSystem::Fetch(
 	return it->second;
 }
 
-std::pair<std::string, CvarSystem::Cvar> CvarSystem::MakeCvarPair(std::string name, CvarSystem::Cvar value)
+std::pair<std::string, Cvar> CvarSystem::MakeCvarPair(std::string name, Cvar value)
 {
-	return std::pair{ std::move(name), std::move(value) };
+	return std::make_pair(std::move(name), std::move(value));
 }
 
 void CvarSystem::Deserialize(std::istream &istrm)
@@ -178,7 +169,7 @@ void CvarSystem::Deserialize(std::istream &istrm)
 		std::string_view name = lineview.substr(0, nvspos);
 		std::string_view valstr = lineview.substr(nvspos + 1);
 
-		CvarValue value;
+		Cvar::CvarValue value;
 
 		if (valstr == "true" || valstr == "false")
 			value = (valstr == "true");
@@ -198,7 +189,7 @@ void CvarSystem::Deserialize(std::istream &istrm)
 			continue;
 		}
 
-		Register(std::string(name), Cvar{ .value = std::move(value) });
+		Register(std::move(std::string(name)), Cvar{ std::move(value) });
 	}
 }
 
@@ -208,15 +199,11 @@ void CvarSystem::Serialize(std::ostream &ostrm) const
 	{
 		std::print(ostrm, "{}=", name);
 
-		std::visit(
-			Overloaded
-			{
-				[&](bool b) { print(ostrm, "{}", (b ? "true" : "false")); },
-				[&](int i) { std::print(ostrm, "{}", i); },
-				[&](float f) { std::print(ostrm, "{}", f); },
-				[&](const std::string &s) { std::print(ostrm, "\"{}\"", s); }
-			},
-			cvar.value
+		cvar.Visit(
+			[&](bool b) { std::print(ostrm, "{}", b); },
+			[&](int i) { std::print(ostrm, "{}", i); },
+			[&](float f) { std::print(ostrm, "{}", f); },
+			[&](const std::string &s) { std::print(ostrm, "\"{}\"", s); }
 		);
 
 		std::print(ostrm, "\n");

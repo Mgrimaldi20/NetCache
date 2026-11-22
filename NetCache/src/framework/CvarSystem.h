@@ -4,7 +4,6 @@
 #include <iostream>
 #include <memory>
 #include <unordered_map>
-#include <variant>
 #include <string>
 #include <functional>
 #include <filesystem>
@@ -14,6 +13,7 @@
 #include <optional>
 #include <shared_mutex>
 
+#include "Cvar.h"
 #include "StringHash.h"
 #include "log/Log.h"
 
@@ -27,8 +27,6 @@ namespace CvarConcepts
 	};
 }
 
-template<typename ...Ts> struct Overloaded : Ts... { using Ts::operator()...; };
-
 /*
 * Class: CvarSystem
 * Responsible for registering configuration variables sourced from the created resource .cfg file.
@@ -37,19 +35,12 @@ template<typename ...Ts> struct Overloaded : Ts... { using Ts::operator()...; };
 * With strict file checks, the config file must exist first, and will never be overwritten, no runtime Cvars.
 *
 *	Register: Registers a Cvar with its name and associated value, or as multiple pairs
-*	Get: Grabs a const reference to a Cvar value from the Cvar system, it can only be retrieved, not changed
+*	Fetch: Grabs a const reference to a Cvar value from the Cvar system, it can only be retrieved, not changed
 *	MakeCvarPair: Creates a Cvar pair that can be called by register for convenicence
 */
 class CvarSystem
 {
 public:
-	using CvarValue = std::variant<bool, int, float, std::string>;
-
-	struct Cvar
-	{
-		CvarValue value;
-	};
-
 	CvarSystem(std::filesystem::path fullpath, std::shared_ptr<Log> log, bool cvarmode = true);
 	~CvarSystem();
 
@@ -59,9 +50,9 @@ public:
 	template<CvarConcepts::ValidPair ...Pairs>
 	void Register(Pairs && ...pairs);
 
-	std::optional<std::reference_wrapper<const CvarSystem::Cvar>> Fetch(std::string_view name);
+	std::optional<std::reference_wrapper<const Cvar>> Fetch(std::string_view name);
 
-	static std::pair<std::string, CvarSystem::Cvar> MakeCvarPair(std::string name, CvarSystem::Cvar value);
+	static std::pair<std::string, Cvar> MakeCvarPair(std::string name, Cvar value);
 
 private:
 	void Deserialize(std::istream &istrm);
