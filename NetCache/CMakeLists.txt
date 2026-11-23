@@ -74,6 +74,7 @@ target_sources(NetCache PRIVATE
 	"src/protocol/netcache/Response.h"
 	"src/protocol/netcache/Response.cpp"
 
+	"src/framework/Bitmask.h"
 	"src/framework/StringHash.h"
 	"src/framework/StringHash.cpp"
 	"src/framework/CmdDispatcher.h"
@@ -107,7 +108,7 @@ target_sources(NetCache PRIVATE
 	"src/framework/log/policy/trace/StacktracePolicy.cpp"
 	"src/framework/log/policy/trace/SourceLocationPolicy.h"
 	"src/framework/log/policy/trace/SourceLocationPolicy.cpp"
- "src/framework/Bitmask.h.h")
+)
 
 message(STATUS "The full source include path is ${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(NetCache PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
