@@ -12,6 +12,9 @@
 #include <string_view>
 #include <optional>
 #include <shared_mutex>
+#include <concepts>
+#include <initializer_list>
+#include <ranges>
 
 #include "Cvar.h"
 #include "StringHash.h"
@@ -20,11 +23,20 @@
 namespace CvarConcepts
 {
 	template<typename T>
-	concept ValidPair = requires (T t)
+	concept ValidPair = requires (T &&t)
 	{
-		t.first;
-		t.second;
+		{ std::forward<T>(t).first } -> std::convertible_to<std::string>;
+		{ std::forward<T>(t).second } -> std::convertible_to<Cvar>;
 	};
+
+	template<typename T>
+	concept ValidPairRange = std::ranges::input_range<T> && ValidPair<std::ranges::range_reference_t<T>>;
+
+	template<typename ...Args>
+	concept ValidCvarCtorArgs =
+		(sizeof...(Args) > 0) &&
+		std::constructible_from<Cvar, Args...> &&
+		(!(sizeof...(Args) == 1 && (std::same_as<std::remove_cvref_t<Args>, Cvar> && ...)));
 }
 
 /*
@@ -34,9 +46,8 @@ namespace CvarConcepts
 * The default with no strict file checks, a new file will be created and written to for runtime Cvar operation.
 * With strict file checks, the config file must exist first, and will never be overwritten, no runtime Cvars.
 *
-*	Register: Registers a Cvar with its name and associated value, or as multiple pairs
+*	Register: Registers a Cvar with its name and associated value, or as multiple pairs, variadics included
 *	Fetch: Grabs a const reference to a Cvar value from the Cvar system, it can only be retrieved, not changed
-*	MakeCvarPair: Creates a Cvar pair that can be called by register for convenicence
 */
 class CvarSystem
 {
@@ -45,14 +56,19 @@ public:
 	~CvarSystem();
 
 	CvarSystem &Register(std::string name, Cvar defvalue);
-	void Register(std::vector<std::pair<std::string, Cvar>> elems);
+
+	template<typename ...Args>
+		requires CvarConcepts::ValidCvarCtorArgs<Args...>
+	CvarSystem &Register(std::string name, Args && ...args);
 
 	template<CvarConcepts::ValidPair ...Pairs>
-	void Register(Pairs && ...pairs);
+		requires (sizeof...(Pairs) > 0)
+	CvarSystem &Register(Pairs && ...pairs);
+
+	template<CvarConcepts::ValidPairRange Range>
+	CvarSystem &Register(Range &&elems);
 
 	std::optional<std::reference_wrapper<const Cvar>> Fetch(std::string_view name);
-
-	static std::pair<std::string, Cvar> MakeCvarPair(std::string name, Cvar value);
 
 private:
 	void Deserialize(std::istream &istrm);
@@ -68,10 +84,28 @@ private:
 	bool cvarmode;
 };
 
-template<CvarConcepts::ValidPair ...Pairs>
-inline void CvarSystem::Register(Pairs && ...pairs)
+template<typename ...Args>
+	requires CvarConcepts::ValidCvarCtorArgs<Args...>
+inline CvarSystem &CvarSystem::Register(std::string name, Args && ...args)
 {
-	(Register(std::forward<Pairs>(pairs).first, std::forward<Pairs>(pairs).second), ...);
+	return Register(std::move(name), Cvar{ std::forward<Args>(args)... });
+}
+
+template<CvarConcepts::ValidPair ...Pairs>
+	requires (sizeof...(Pairs) > 0)
+inline CvarSystem &CvarSystem::Register(Pairs && ...pairs)
+{
+	(Register(std::get<0>(std::forward<Pairs>(pairs)), std::get<1>(std::forward<Pairs>(pairs))), ...);
+	return *this;
+}
+
+template<CvarConcepts::ValidPairRange Range>
+inline CvarSystem &CvarSystem::Register(Range &&elems)
+{
+	for (auto &&elem : std::forward<Range>(elems))
+		Register(std::get<0>(std::forward<decltype(elem)>(elem)), std::get<1>(std::forward<decltype(elem)>(elem)));
+
+	return *this;
 }
 
 #endif

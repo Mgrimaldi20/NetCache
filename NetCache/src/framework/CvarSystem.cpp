@@ -120,12 +120,6 @@ CvarSystem &CvarSystem::Register(std::string name, Cvar defvalue)
 	return *this;
 }
 
-void CvarSystem::Register(std::vector<std::pair<std::string, Cvar>> elems)
-{
-	for (auto &[key, val] : elems)
-		Register(std::move(key), std::move(val));
-}
-
 std::optional<std::reference_wrapper<const Cvar>> CvarSystem::Fetch(std::string_view name)
 {
 	std::shared_lock lock(mtx);
@@ -139,11 +133,6 @@ std::optional<std::reference_wrapper<const Cvar>> CvarSystem::Fetch(std::string_
 	}
 
 	return it->second;
-}
-
-std::pair<std::string, Cvar> CvarSystem::MakeCvarPair(std::string name, Cvar value)
-{
-	return std::make_pair(std::move(name), std::move(value));
 }
 
 void CvarSystem::Deserialize(std::istream &istrm)
@@ -189,12 +178,14 @@ void CvarSystem::Deserialize(std::istream &istrm)
 			continue;
 		}
 
-		Register(std::move(std::string(name)), Cvar{ std::move(value) });
+		Register(std::string(name), Cvar{ std::move(value) });
 	}
 }
 
 void CvarSystem::Serialize(std::ostream &ostrm) const
 {
+	std::shared_lock lock(mtx);
+
 	for (const auto &[name, cvar] : cvars)
 	{
 		std::print(ostrm, "{}=", name);
