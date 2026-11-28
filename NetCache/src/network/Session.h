@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_NETWORK_SESSION_H__
-#define __NETCACHE_NETWORK_SESSION_H__
+#ifndef NETCACHE_NETWORK_SESSION_H
+#define NETCACHE_NETWORK_SESSION_H
 
 #include <memory>
 #include <string>

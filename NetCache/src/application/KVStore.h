@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_APPLICATION_KVSTORE_H__
-#define __NETCACHE_APPLICATION_KVSTORE_H__
+#ifndef NETCACHE_APPLICATION_KVSTORE_H
+#define NETCACHE_APPLICATION_KVSTORE_H
 
 #include <memory>
 #include <unordered_map>

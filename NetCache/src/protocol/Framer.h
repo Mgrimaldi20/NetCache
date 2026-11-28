@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_PROTOCOL_FRAMER_H__
-#define __NETCACHE_PROTOCOL_FRAMER_H__
+#ifndef NETCACHE_PROTOCOL_FRAMER_H
+#define NETCACHE_PROTOCOL_FRAMER_H
 
 #include <string_view>
 #include <functional>

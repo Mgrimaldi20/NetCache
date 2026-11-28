@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_FRAMEWORK_LOG_LOG_H__
-#define __NETCACHE_FRAMEWORK_LOG_LOG_H__
+#ifndef NETCACHE_FRAMEWORK_LOG_LOG_H
+#define NETCACHE_FRAMEWORK_LOG_LOG_H
 
 #include <format>
 #include <vector>

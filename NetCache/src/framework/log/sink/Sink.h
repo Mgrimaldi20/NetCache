@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_FRAMEWORK_LOG_SINK_SINK_H__
-#define __NETCACHE_FRAMEWORK_LOG_SINK_SINK_H__
+#ifndef NETCACHE_FRAMEWORK_LOG_SINK_SINK_H
+#define NETCACHE_FRAMEWORK_LOG_SINK_SINK_H
 
 #include <string>
 #include <memory>

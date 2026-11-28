@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_PROTOCOL_PARSER_H__
-#define __NETCACHE_PROTOCOL_PARSER_H__
+#ifndef NETCACHE_PROTOCOL_PARSER_H
+#define NETCACHE_PROTOCOL_PARSER_H
 
 #include <string_view>
 #include <span>

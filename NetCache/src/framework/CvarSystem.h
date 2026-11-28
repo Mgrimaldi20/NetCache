@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_FRAMEWORK_CVARSYSTEM_H__
-#define __NETCACHE_FRAMEWORK_CVARSYSTEM_H__
+#ifndef NETCACHE_FRAMEWORK_CVARSYSTEM_H
+#define NETCACHE_FRAMEWORK_CVARSYSTEM_H
 
 #include <iostream>
 #include <memory>
@@ -17,27 +17,9 @@
 #include <ranges>
 
 #include "Cvar.h"
+#include "CvarConcepts.h"
 #include "StringHash.h"
 #include "log/Log.h"
-
-namespace CvarConcepts
-{
-	template<typename T>
-	concept ValidPair = requires (T &&t)
-	{
-		{ std::forward<T>(t).first } -> std::convertible_to<std::string>;
-		{ std::forward<T>(t).second } -> std::convertible_to<Cvar>;
-	};
-
-	template<typename T>
-	concept ValidPairRange = std::ranges::input_range<T> && ValidPair<std::ranges::range_reference_t<T>>;
-
-	template<typename ...Args>
-	concept ValidCvarCtorArgs =
-		(sizeof...(Args) > 0) &&
-		std::constructible_from<Cvar, Args...> &&
-		(!(sizeof...(Args) == 1 && (std::same_as<std::remove_cvref_t<Args>, Cvar> && ...)));
-}
 
 /*
 * Class: CvarSystem
@@ -61,11 +43,11 @@ public:
 		requires CvarConcepts::ValidCvarCtorArgs<Args...>
 	CvarSystem &Register(std::string name, Args && ...args);
 
-	template<CvarConcepts::ValidPair ...Pairs>
+	template<CvarConcepts::ValidPair<Cvar> ...Pairs>
 		requires (sizeof...(Pairs) > 0)
 	CvarSystem &Register(Pairs && ...pairs);
 
-	template<CvarConcepts::ValidPairRange Range>
+	template<CvarConcepts::ValidPairRange<Cvar> Range>
 	CvarSystem &Register(Range &&elems);
 
 	std::optional<std::reference_wrapper<const Cvar>> Fetch(std::string_view name);
@@ -91,7 +73,7 @@ inline CvarSystem &CvarSystem::Register(std::string name, Args && ...args)
 	return Register(std::move(name), Cvar{ std::forward<Args>(args)... });
 }
 
-template<CvarConcepts::ValidPair ...Pairs>
+template<CvarConcepts::ValidPair<Cvar> ...Pairs>
 	requires (sizeof...(Pairs) > 0)
 inline CvarSystem &CvarSystem::Register(Pairs && ...pairs)
 {
@@ -99,7 +81,7 @@ inline CvarSystem &CvarSystem::Register(Pairs && ...pairs)
 	return *this;
 }
 
-template<CvarConcepts::ValidPairRange Range>
+template<CvarConcepts::ValidPairRange<Cvar> Range>
 inline CvarSystem &CvarSystem::Register(Range &&elems)
 {
 	for (auto &&elem : std::forward<Range>(elems))

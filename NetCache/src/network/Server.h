@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_NETWORK_SERVER_H__
-#define __NETCACHE_NETWORK_SERVER_H__
+#ifndef NETCACHE_NETWORK_SERVER_H
+#define NETCACHE_NETWORK_SERVER_H
 
 #include <memory>
 #include <functional>

@@ -1,13 +1,14 @@
-#ifndef __NETCACHE_FRAMEWORK_CVAR_H__
-#define __NETCACHE_FRAMEWORK_CVAR_H__
+#ifndef NETCACHE_FRAMEWORK_CVAR_H
+#define NETCACHE_FRAMEWORK_CVAR_H
 
 #include <variant>
 #include <string>
 #include <shared_mutex>
-#include <concepts>
 #include <functional>
 #include <expected>
+#include <string_view>
 
+#include "CvarConcepts.h"
 #include "Bitmask.h"
 
 class Cvar
@@ -36,10 +37,9 @@ public:
 	void Set(Cvar::CvarValue val);
 
 	template<typename T>
-	const T &Get() const;
+	std::expected<const std::reference_wrapper<const T>, std::string_view> Get() const;
 
-	template<typename ...Visitor>
-		requires (std::is_class_v<std::decay_t<Visitor>> && ...) && (!std::is_final_v<std::decay_t<Visitor>> && ...)
+	template<CvarConcepts::ValidVisitor ...Visitor>
 	decltype(auto) Visit(Visitor && ...v) const;
 
 private:
@@ -50,13 +50,15 @@ private:
 };
 
 template<typename T>
-const T &Cvar::Get() const
+std::expected<const std::reference_wrapper<const T>, std::string_view> Cvar::Get() const
 {
-	return std::get<T>(Get());
+	if (auto *val = std::get_if<T>(Get()))
+		return val;
+
+	return "Unable to get value from Cvar variant: Type mismatch";
 }
 
-template<typename ...Visitor>
-	requires (std::is_class_v<std::decay_t<Visitor>> && ...) && (!std::is_final_v<std::decay_t<Visitor>> && ...)
+template<CvarConcepts::ValidVisitor ...Visitor>
 inline decltype(auto) Cvar::Visit(Visitor && ...v) const
 {
 	struct Overloaded : std::decay_t<Visitor>...

@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_NETWORK_CLIENT_H__
-#define __NETCACHE_NETWORK_CLIENT_H__
+#ifndef NETCACHE_NETWORK_CLIENT_H
+#define NETCACHE_NETWORK_CLIENT_H
 
 #include <string_view>
 #include <string>
