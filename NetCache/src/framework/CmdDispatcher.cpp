@@ -27,12 +27,6 @@ CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdDispatcher::CmdHand
 	return *this;
 }
 
-void CmdDispatcher::Register(std::vector<std::pair<std::string, CmdDispatcher::CmdHandlerFn>> elems)
-{
-	for (auto &[key, val] : elems)
-		Register(std::move(key), std::move(val));
-}
-
 CmdDispatcher::CmdHandlerRetType CmdDispatcher::Dispatch(const Parser::ParsedCmd parsedcmd)
 {
 	auto handler = handlers.find(parsedcmd.cmdid);

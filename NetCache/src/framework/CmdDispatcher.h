@@ -39,10 +39,13 @@ public:
 	~CmdDispatcher();
 
 	CmdDispatcher &Register(std::string cmdid, CmdDispatcher::CmdHandlerFn fn);
-	void Register(std::vector<std::pair<std::string, CmdDispatcher::CmdHandlerFn>> elems);
 
-	template<Concepts::ValidPair<std::string, CmdDispatcher::CmdHandlerFn> ...Pairs>
-	void Register(Pairs && ...pairs);
+	template<typename ...Pairs>
+		requires Concepts::ValidPairs<std::string, CmdDispatcher::CmdHandlerFn, Pairs...>
+	CmdDispatcher &Register(Pairs && ...pairs);
+
+	template<Concepts::ValidPairRange<std::string, CmdDispatcher::CmdHandlerFn> Range>
+	CmdDispatcher &Register(Range &&elems);
 
 	CmdDispatcher::CmdHandlerRetType Dispatch(const Parser::ParsedCmd parsedcmd);
 
@@ -59,10 +62,21 @@ private:
 	std::shared_ptr<Log> log;
 };
 
-template<Concepts::ValidPair<std::string, CmdDispatcher::CmdHandlerFn> ...Pairs>
-inline void CmdDispatcher::Register(Pairs && ...pairs)
+template<typename ...Pairs>
+	requires Concepts::ValidPairs<std::string, CmdDispatcher::CmdHandlerFn, Pairs...>
+inline CmdDispatcher &CmdDispatcher::Register(Pairs && ...pairs)
 {
-	(Register(std::forward<Pairs>(pairs).first, std::forward<Pairs>(pairs).second), ...);
+	(Register(std::get<0>(std::forward<Pairs>(pairs)), std::get<1>(std::forward<Pairs>(pairs))), ...);
+	return *this;
+}
+
+template<Concepts::ValidPairRange<std::string, CmdDispatcher::CmdHandlerFn> Range>
+inline CmdDispatcher &CmdDispatcher::Register(Range &&elems)
+{
+	for (auto &&elem : std::forward<Range>(elems))
+		Register(std::get<0>(std::forward<decltype(elem)>(elem)), std::get<1>(std::forward<decltype(elem)>(elem)));
+
+	return *this;
 }
 
 template<

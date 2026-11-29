@@ -11,15 +11,27 @@
 
 namespace Concepts
 {
-	template<typename T, typename F, typename S>
-	concept ValidPair = requires (T &&t)
+	template <typename T, typename F, typename S>
+	concept MemberPair = requires(T &&t)
 	{
 		{ std::forward<T>(t).first } -> std::convertible_to<F>;
 		{ std::forward<T>(t).second } -> std::convertible_to<S>;
 	};
 
+	template <typename T, typename F, typename S>
+	concept TuplePair = requires(T &&t)
+	{
+		typename std::tuple_size<std::remove_cvref_t<T>>::type;
+		requires std::tuple_size_v<std::remove_cvref_t<T>> == 2;
+		{ std::get<0>(std::forward<T>(t)) } -> std::convertible_to<F>;
+		{ std::get<1>(std::forward<T>(t)) } -> std::convertible_to<S>;
+	};
+
+	template <typename T, typename F, typename S>
+	concept ValidPair = TuplePair<T, F, S> || MemberPair<T, F, S>;
+
 	template<typename F, typename S, typename ...Ts>
-	concept ValidPairs = (sizeof...(Ts) > 0) && (ValidPair<Ts, F, S> && ...);
+	concept ValidPairs = (sizeof...(Ts) > 0 && sizeof...(Ts) <= 2) && (ValidPair<Ts, F, S> && ...);
 
 	template<typename T, typename F, typename S>
 	concept ValidPairRange = std::ranges::input_range<T> && ValidPair<std::ranges::range_reference_t<T>, F, S>;
@@ -29,11 +41,11 @@ namespace Concepts
 		(std::is_class_v<std::decay_t<Visitor>> && ...) &&
 		(!std::is_final_v<std::decay_t<Visitor>> && ...);
 
-	template<typename ...Args, typename V>
+	template<typename T, typename ...Args>
 	concept ValidCtorArgs =
 		(sizeof...(Args) > 0) &&
-		std::constructible_from<V, Args...> &&
-		(!(sizeof...(Args) == 1 && (std::same_as<std::remove_cvref_t<Args>, V> && ...)));
+		std::constructible_from<T, Args...> &&
+		(!(sizeof...(Args) == 1 && (std::same_as<std::remove_cvref_t<Args>, T> && ...)));
 
 	template<typename T, typename Pl, typename Rt>
 	concept ValidCallable = std::invocable<T, Pl> && requires(T &&t, Pl &&pl)

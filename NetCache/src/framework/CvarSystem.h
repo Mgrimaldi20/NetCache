@@ -40,7 +40,7 @@ public:
 	CvarSystem &Register(std::string name, Cvar defvalue);
 
 	template<typename ...Args>
-		requires Concepts::ValidCtorArgs<Args...>
+		requires Concepts::ValidCtorArgs<Cvar, Args...>
 	CvarSystem &Register(std::string name, Args && ...args);
 
 	template<typename ...Pairs>
@@ -67,7 +67,7 @@ private:
 };
 
 template<typename ...Args>
-	requires Concepts::ValidCtorArgs<Args...>
+	requires Concepts::ValidCtorArgs<Cvar, Args...>
 inline CvarSystem &CvarSystem::Register(std::string name, Args && ...args)
 {
 	return Register(std::move(name), Cvar{ std::forward<Args>(args)... });
