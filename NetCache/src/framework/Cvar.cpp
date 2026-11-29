@@ -26,14 +26,14 @@ Cvar &Cvar::operator=(Cvar &&other) noexcept
 	return *this;
 }
 
-const Cvar::CvarValue &Cvar::Get() const
-{
-	std::shared_lock lock(mtx);
-	return value;
-}
-
 void Cvar::Set(Cvar::CvarValue val)
 {
 	std::unique_lock lock(mtx);
 	value = std::move(val);
+}
+
+const Cvar::CvarValue &Cvar::Get() const
+{
+	std::shared_lock lock(mtx);
+	return value;
 }

@@ -75,12 +75,11 @@ target_sources(NetCache PRIVATE
 	"src/protocol/netcache/Response.cpp"
 
 	"src/framework/Bitmask.h"
+	"src/framework/Concepts.h"
 	"src/framework/StringHash.h"
 	"src/framework/StringHash.cpp"
-	"src/framework/CmdConcepts.h"
 	"src/framework/CmdDispatcher.h"
 	"src/framework/CmdDispatcher.cpp"
-	"src/framework/CvarConcepts.h"
 	"src/framework/Cvar.h"
 	"src/framework/Cvar.cpp"
 	"src/framework/CvarSystem.h"

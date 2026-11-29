@@ -7,14 +7,24 @@
 #include <functional>
 #include <expected>
 #include <string_view>
+#include <cstdint>
 
-#include "CvarConcepts.h"
 #include "Bitmask.h"
+#include "Concepts.h"
 
+/*
+* Class: Cvar
+* Representation of an actual Cvar object created and managed by the CvarSystem, stores its values in a variant.
+* Needs to be visited with the custom visitor function to safely get a value from the Cvar object itself.
+*
+*	Get: Gets the Cvars underlying raw value from the variant storage, or return an error message if not possible
+*	Set: Sets the value of the Cvar for use in modifyable config setups
+*	Visit: provide visitor lambdas to safely extract a value from the Cvar itself based on type
+*/
 class Cvar
 {
 public:
-	enum class Flags
+	enum class Flags : std::uint16_t
 	{
 		None = 0,
 		Archive = Bitmask::Bit<Cvar::Flags, 0>(),
@@ -33,16 +43,17 @@ public:
 
 	~Cvar() = default;
 
-	const Cvar::CvarValue &Get() const;
 	void Set(Cvar::CvarValue val);
 
 	template<typename T>
 	std::expected<const std::reference_wrapper<const T>, std::string_view> Get() const;
 
-	template<CvarConcepts::ValidVisitor ...Visitor>
+	template<Concepts::ValidVisitor ...Visitor>
 	decltype(auto) Visit(Visitor && ...v) const;
 
 private:
+	const Cvar::CvarValue &Get() const;
+
 	Cvar::CvarValue value;
 	Cvar::Flags flags;
 
@@ -58,7 +69,7 @@ std::expected<const std::reference_wrapper<const T>, std::string_view> Cvar::Get
 	return "Unable to get value from Cvar variant: Type mismatch";
 }
 
-template<CvarConcepts::ValidVisitor ...Visitor>
+template<Concepts::ValidVisitor ...Visitor>
 inline decltype(auto) Cvar::Visit(Visitor && ...v) const
 {
 	struct Overloaded : std::decay_t<Visitor>...
@@ -66,8 +77,7 @@ inline decltype(auto) Cvar::Visit(Visitor && ...v) const
 		using std::decay_t<Visitor>::operator()...;
 	};
 
-	std::shared_lock lock(mtx);
-	return std::visit(Overloaded{ std::forward<Visitor>(v)... }, value);
+	return std::visit(Overloaded{ std::forward<Visitor>(v)... }, Get());
 }
 
 template<>

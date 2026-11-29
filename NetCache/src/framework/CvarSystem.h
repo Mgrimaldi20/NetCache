@@ -17,7 +17,7 @@
 #include <ranges>
 
 #include "Cvar.h"
-#include "CvarConcepts.h"
+#include "Concepts.h"
 #include "StringHash.h"
 #include "log/Log.h"
 
@@ -40,14 +40,14 @@ public:
 	CvarSystem &Register(std::string name, Cvar defvalue);
 
 	template<typename ...Args>
-		requires CvarConcepts::ValidCvarCtorArgs<Args...>
+		requires Concepts::ValidCtorArgs<Args...>
 	CvarSystem &Register(std::string name, Args && ...args);
 
-	template<CvarConcepts::ValidPair<Cvar> ...Pairs>
-		requires (sizeof...(Pairs) > 0)
+	template<typename ...Pairs>
+		requires Concepts::ValidPairs<std::string, Cvar, Pairs...>
 	CvarSystem &Register(Pairs && ...pairs);
 
-	template<CvarConcepts::ValidPairRange<Cvar> Range>
+	template<Concepts::ValidPairRange<std::string, Cvar> Range>
 	CvarSystem &Register(Range &&elems);
 
 	std::optional<std::reference_wrapper<const Cvar>> Fetch(std::string_view name);
@@ -67,21 +67,21 @@ private:
 };
 
 template<typename ...Args>
-	requires CvarConcepts::ValidCvarCtorArgs<Args...>
+	requires Concepts::ValidCtorArgs<Args...>
 inline CvarSystem &CvarSystem::Register(std::string name, Args && ...args)
 {
 	return Register(std::move(name), Cvar{ std::forward<Args>(args)... });
 }
 
-template<CvarConcepts::ValidPair<Cvar> ...Pairs>
-	requires (sizeof...(Pairs) > 0)
+template<typename ...Pairs>
+	requires Concepts::ValidPairs<std::string, Cvar, Pairs...>
 inline CvarSystem &CvarSystem::Register(Pairs && ...pairs)
 {
 	(Register(std::get<0>(std::forward<Pairs>(pairs)), std::get<1>(std::forward<Pairs>(pairs))), ...);
 	return *this;
 }
 
-template<CvarConcepts::ValidPairRange<Cvar> Range>
+template<Concepts::ValidPairRange<std::string, Cvar> Range>
 inline CvarSystem &CvarSystem::Register(Range &&elems)
 {
 	for (auto &&elem : std::forward<Range>(elems))

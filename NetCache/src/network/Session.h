@@ -13,7 +13,6 @@
 #include "protocol/Parser.h"
 
 #include "Client.h"
-
 #include "Asio.h"
 
 /*
@@ -37,8 +36,7 @@ public:
 
 	virtual ~Session();
 
-	void Start();
-
+	void Start() override final;
 	std::string_view GetAddr() override final;
 	void Send(std::string message) override final;
 

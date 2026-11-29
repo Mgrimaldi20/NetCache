@@ -12,7 +12,7 @@ CmdDispatcher::~CmdDispatcher()
 	log->Info("Shutting down the Command Dispatcher");
 }
 
-CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdHandlerFn fn)
+CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdDispatcher::CmdHandlerFn fn)
 {
 	auto [it, inserted] = handlers.insert_or_assign(std::move(cmdid), std::move(fn));
 
@@ -27,7 +27,7 @@ CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdHandlerFn fn)
 	return *this;
 }
 
-void CmdDispatcher::Register(std::vector<std::pair<std::string, CmdHandlerFn>> elems)
+void CmdDispatcher::Register(std::vector<std::pair<std::string, CmdDispatcher::CmdHandlerFn>> elems)
 {
 	for (auto &[key, val] : elems)
 		Register(std::move(key), std::move(val));

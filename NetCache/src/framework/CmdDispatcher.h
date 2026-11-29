@@ -16,7 +16,7 @@
 
 #include "protocol/Parser.h"
 
-#include "CmdConcepts.h"
+#include "Concepts.h"
 #include "StringHash.h"
 #include "log/Log.h"
 
@@ -26,48 +26,56 @@
 * Contains the ParsedCmd struct which is created by the client parser interface.
 * A command handler is a function object that can store any type of functor, function, lambda object.
 *
-*	Register: Registers a command handler within the system by its id
-*	Dispatch: Calls the registered handlers by id
+*	Register: Registers a command handler within the system by its id, variadics supplied
+*	Dispatch: Calls the registered handlers by id, passing in the payload and returning the handlers ret type
 */
 class CmdDispatcher
 {
 public:
-	using CmdHandlerRetType = CmdConcepts::ValidReturnType;
+	using CmdHandlerRetType = std::optional<std::string>;
 	using CmdHandlerFn = std::move_only_function<CmdHandlerRetType(const Parser::PayloadType)>;
 
 	CmdDispatcher(std::shared_ptr<Log> log);
 	~CmdDispatcher();
 
-	CmdDispatcher &Register(std::string cmdid, CmdHandlerFn fn);
-	void Register(std::vector<std::pair<std::string, CmdHandlerFn>> elems);
+	CmdDispatcher &Register(std::string cmdid, CmdDispatcher::CmdHandlerFn fn);
+	void Register(std::vector<std::pair<std::string, CmdDispatcher::CmdHandlerFn>> elems);
 
-	template<CmdConcepts::ValidPair ...Pairs>
+	template<Concepts::ValidPair<std::string, CmdDispatcher::CmdHandlerFn> ...Pairs>
 	void Register(Pairs && ...pairs);
 
-	CmdHandlerRetType Dispatch(const Parser::ParsedCmd parsedcmd);
+	CmdDispatcher::CmdHandlerRetType Dispatch(const Parser::ParsedCmd parsedcmd);
 
-	template<CmdConcepts::CTS CmdId, CmdConcepts::ValidCallable CmdTy, typename ...Args>
-	static std::pair<std::string, CmdHandlerFn> MakeCmdPair(Args && ...args);
+	template<
+		Concepts::CTS CmdId,
+		Concepts::ValidCallable<const Parser::PayloadType, CmdDispatcher::CmdHandlerRetType> CmdTy,
+		typename ...Args
+	>
+	static std::pair<std::string, CmdDispatcher::CmdHandlerFn> MakeCmdPair(Args && ...args);
 
 private:
-	std::unordered_map<std::string, CmdHandlerFn, StringHash, std::equal_to<>> handlers;
+	std::unordered_map<std::string, CmdDispatcher::CmdHandlerFn, StringHash, std::equal_to<>> handlers;
 
 	std::shared_ptr<Log> log;
 };
 
-template<CmdConcepts::ValidPair ...Pairs>
+template<Concepts::ValidPair<std::string, CmdDispatcher::CmdHandlerFn> ...Pairs>
 inline void CmdDispatcher::Register(Pairs && ...pairs)
 {
 	(Register(std::forward<Pairs>(pairs).first, std::forward<Pairs>(pairs).second), ...);
 }
 
-template<CmdConcepts::CTS CmdId, CmdConcepts::ValidCallable CmdTy, typename ...Args>
+template<
+	Concepts::CTS CmdId,
+	Concepts::ValidCallable<const Parser::PayloadType, CmdDispatcher::CmdHandlerRetType> CmdTy,
+	typename ...Args
+>
 inline std::pair<std::string, CmdDispatcher::CmdHandlerFn> CmdDispatcher::MakeCmdPair(Args && ...args)
 {
 	if constexpr (std::is_constructible_v<CmdDispatcher::CmdHandlerFn, CmdTy, Args...>)
 	{
 		auto bound = CmdDispatcher::CmdHandlerFn(std::forward<Args>(args)...);
-		return std::pair{ std::move(std::string(CmdId)), std::move(bound) };
+		return std::make_pair(std::string(CmdId), std::move(bound));
 	}
 
 	else
@@ -78,7 +86,7 @@ inline std::pair<std::string, CmdDispatcher::CmdHandlerFn> CmdDispatcher::MakeCm
 			return (*cmd)(pl);
 		};
 
-		return std::pair{ std::move(std::string(CmdId)), std::move(bound) };
+		return std::make_pair(std::string(CmdId), std::move(bound));
 	}
 }
 
