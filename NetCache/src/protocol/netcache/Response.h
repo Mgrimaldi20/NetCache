@@ -7,19 +7,7 @@
 #include <type_traits>
 #include <bit>
 
-namespace ResponseConcepts
-{
-	template<typename T>
-	concept ValidUIntType =
-		std::same_as<T, uint8_t> ||
-		std::same_as<T, uint16_t> ||
-		std::same_as<T, uint32_t> ||
-		std::same_as<T, uint64_t>;
-
-	template<typename T>
-	concept ValidUIntUnderlyingType = std::is_enum_v<T>
-		&& ValidUIntType<std::underlying_type_t<T>>;
-}
+#include "framework/Concepts.h"
 
 /*
 * Class: Response
@@ -67,10 +55,10 @@ public:
 	std::string Build() &&;
 
 private:
-	template<ResponseConcepts::ValidUIntType T>
+	template<Concepts::ValidUIntType T>
 	static void WriteUInt(std::string &buffer, T value);
 
-	template<ResponseConcepts::ValidUIntUnderlyingType T>
+	template<Concepts::ValidUIntUnderlyingType T>
 	static void WriteUInt(std::string &buffer, T value);
 
 	std::string protoname;
@@ -80,7 +68,7 @@ private:
 	std::string payload;
 };
 
-template<ResponseConcepts::ValidUIntType T>
+template<Concepts::ValidUIntType T>
 inline void Response::WriteUInt(std::string &buffer, T value)
 {
 	constexpr std::size_t VAL_SIZE = sizeof(value);
@@ -97,7 +85,7 @@ inline void Response::WriteUInt(std::string &buffer, T value)
 	});
 }
 
-template<ResponseConcepts::ValidUIntUnderlyingType T>
+template<Concepts::ValidUIntUnderlyingType T>
 inline void Response::WriteUInt(std::string &buffer, T value)
 {
 	return WriteUInt(buffer, static_cast<std::underlying_type_t<T>>(value));

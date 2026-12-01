@@ -51,9 +51,10 @@ public:
 
 	template<
 		Concepts::CTS CmdId,
-		Concepts::ValidCallable<const Parser::PayloadType, CmdDispatcher::CmdHandlerRetType> CmdTy,
+		Concepts::ValidCallable<CmdDispatcher::CmdHandlerRetType, const Parser::PayloadType> CmdTy,
 		typename ...Args
 	>
+		requires std::constructible_from<CmdTy, Args...>
 	static std::pair<std::string, CmdDispatcher::CmdHandlerFn> MakeCmdPair(Args && ...args);
 
 private:
@@ -81,27 +82,17 @@ inline CmdDispatcher &CmdDispatcher::Register(Range &&elems)
 
 template<
 	Concepts::CTS CmdId,
-	Concepts::ValidCallable<const Parser::PayloadType, CmdDispatcher::CmdHandlerRetType> CmdTy,
+	Concepts::ValidCallable<CmdDispatcher::CmdHandlerRetType, const Parser::PayloadType> CmdTy,
 	typename ...Args
 >
+	requires std::constructible_from<CmdTy, Args...>
 inline std::pair<std::string, CmdDispatcher::CmdHandlerFn> CmdDispatcher::MakeCmdPair(Args && ...args)
 {
-	if constexpr (std::is_constructible_v<CmdDispatcher::CmdHandlerFn, CmdTy, Args...>)
+	return
 	{
-		auto bound = CmdDispatcher::CmdHandlerFn(std::forward<Args>(args)...);
-		return std::make_pair(std::string(CmdId), std::move(bound));
-	}
-
-	else
-	{
-		auto cmd = std::make_unique<CmdTy>(std::forward<Args>(args)...);
-		auto bound = [cmd = std::move(cmd)](const Parser::PayloadType &pl)
-		{
-			return (*cmd)(pl);
-		};
-
-		return std::make_pair(std::string(CmdId), std::move(bound));
-	}
+		std::string(CmdId),
+		CmdDispatcher::CmdHandlerFn(std::in_place_type<CmdTy>, std::forward<Args>(args)...)
+	};
 }
 
 #endif
