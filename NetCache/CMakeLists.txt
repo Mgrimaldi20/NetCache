@@ -78,6 +78,8 @@ target_sources(NetCache PRIVATE
 	"src/framework/Concepts.h"
 	"src/framework/StringHash.h"
 	"src/framework/StringHash.cpp"
+	"src/framework/ByteBuffer.h"
+	"src/framework/ByteBuffer.cpp"
 	"src/framework/CmdDispatcher.h"
 	"src/framework/CmdDispatcher.cpp"
 	"src/framework/Cvar.h"
@@ -109,7 +111,7 @@ target_sources(NetCache PRIVATE
 	"src/framework/log/policy/trace/StacktracePolicy.cpp"
 	"src/framework/log/policy/trace/SourceLocationPolicy.h"
 	"src/framework/log/policy/trace/SourceLocationPolicy.cpp"
- "src/framework/ByteBuffer.h" "src/framework/ByteBuffer.cpp")
+)
 
 message(STATUS "The full source include path is ${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(NetCache PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -158,7 +160,6 @@ if(MSVC)
 			"/Zi"
 			"/fsanitize=address"
 			"/Od"
-			"/MDd"
 			"/JMC"
 		)
 
@@ -169,7 +170,6 @@ if(MSVC)
 	elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
 		target_compile_options(NetCache PRIVATE
 			"/O2"
-			"/MD"
 			"/GL"
 			"/LTCG"
 			"/Gw"

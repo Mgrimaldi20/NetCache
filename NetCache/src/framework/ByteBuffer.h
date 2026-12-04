@@ -21,8 +21,16 @@ public:
 
 	std::string Build() &&;
 
+	std::string_view PeekString(std::size_t length);
 	std::string_view ReadString(std::size_t length);
-	ByteBuffer &WriteString(std::string string);
+	ByteBuffer &WriteString(std::string &&str);
+	ByteBuffer &WriteString(std::string_view str);
+
+	template<Concepts::ValidUIntType T>
+	inline T PeekUInt();
+
+	template<Concepts::ValidUIntUnderlyingType T>
+	inline T PeekUInt();
 
 	template<Concepts::ValidUIntType T>
 	inline T ReadUInt();
@@ -40,5 +48,41 @@ private:
 	std::string::size_type offset;
 	std::string buffer;
 };
+
+template<Concepts::ValidUIntType T>
+inline T ByteBuffer::PeekUInt()
+{
+	return T();
+}
+
+template<Concepts::ValidUIntUnderlyingType T>
+inline T ByteBuffer::PeekUInt()
+{
+	return T();
+}
+
+template<Concepts::ValidUIntType T>
+inline T ByteBuffer::ReadUInt()
+{
+	return T();
+}
+
+template<Concepts::ValidUIntUnderlyingType T>
+inline T ByteBuffer::ReadUInt()
+{
+	return T();
+}
+
+template<Concepts::ValidUIntType T>
+inline ByteBuffer &ByteBuffer::WriteUInt(const T val)
+{
+	// TODO: insert return statement here
+}
+
+template<Concepts::ValidUIntUnderlyingType T>
+inline ByteBuffer &ByteBuffer::WriteUInt(const T val)
+{
+	// TODO: insert return statement here
+}
 
 #endif

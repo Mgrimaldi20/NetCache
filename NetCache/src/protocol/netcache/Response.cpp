@@ -72,13 +72,13 @@ std::string Response::Build() &&
 	std::string message;
 	message.reserve(msglen);
 
-	message += std::move(protoname);
+	message += protoname;
 
 	WriteUInt(message, version);
 	WriteUInt(message, remaininglen);
 	WriteUInt(message, status);
 
-	message += std::move(payload);
+	message += payload;
 
 	return message;
 }
