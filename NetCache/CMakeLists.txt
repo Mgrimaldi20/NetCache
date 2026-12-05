@@ -148,8 +148,6 @@ if(MSVC)
 		"/WX"
 		"/permissive-"
 		"/analyze"
-		"/fp:fast"
-		"/FAs"
 		"/MP"
 		"/Zc:__cplusplus"
 	)
@@ -184,10 +182,8 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL 
 		"-Wall"
 		"-Werror"
 		"-Wpedantic"
-		"-ffast-math"
 		"-fanalyzer"
 		"-fvisibility=hidden"
-		"-g"
 	)
 
 	# Debug build compiler options

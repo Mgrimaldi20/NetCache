@@ -3,6 +3,11 @@
 
 #include <string>
 #include <string_view>
+#include <stdexcept>
+#include <format>
+#include <memory>
+#include <bit>
+#include <type_traits>
 
 #include "Concepts.h"
 
@@ -52,37 +57,61 @@ private:
 template<Concepts::ValidUIntType T>
 inline T ByteBuffer::PeekUInt()
 {
-	return T();
+	if (Size() < sizeof(T))
+		throw std::runtime_error("Insufficient data for integer read");
+
+	T value = *std::start_lifetime_as<T>(buffer.data());
+
+	if constexpr (std::endian::native == std::endian::little)
+		value = std::byteswap(value);
+
+	return value;
 }
 
 template<Concepts::ValidUIntUnderlyingType T>
 inline T ByteBuffer::PeekUInt()
 {
-	return T();
+	return static_cast<T>(PeekUInt<std::underlying_type_t<T>>(buffer));
 }
 
 template<Concepts::ValidUIntType T>
 inline T ByteBuffer::ReadUInt()
 {
-	return T();
+	constexpr std::size_t LENGTH = sizeof(T);
+
+	T val = PeekUInt<T>();
+	offset += LENGTH;
+
+	return val;
 }
 
 template<Concepts::ValidUIntUnderlyingType T>
 inline T ByteBuffer::ReadUInt()
 {
-	return T();
+	return static_cast<T>(ReadUInt<std::underlying_type_t<T>>(buffer));
 }
 
 template<Concepts::ValidUIntType T>
 inline ByteBuffer &ByteBuffer::WriteUInt(const T val)
 {
-	// TODO: insert return statement here
+	constexpr std::size_t VAL_SIZE = sizeof(val);
+
+	if constexpr (VAL_SIZE > 1 && std::endian::native == std::endian::little)
+		val = std::byteswap(val);
+
+	const std::size_t oldsize = buffer.size();
+
+	buffer.resize_and_overwrite(oldsize + VAL_SIZE, [&](char *buf, std::size_t count)
+	{
+		std::construct_at(reinterpret_cast<decltype(val) *>(buf + oldsize), val);
+		return count;
+	});
 }
 
 template<Concepts::ValidUIntUnderlyingType T>
 inline ByteBuffer &ByteBuffer::WriteUInt(const T val)
 {
-	// TODO: insert return statement here
+	return WriteUInt<std::underlying_type_t<T>>(static_cast<std::underlying_type_t<T>>(val));
 }
 
 #endif
