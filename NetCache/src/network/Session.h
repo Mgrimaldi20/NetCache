@@ -3,8 +3,8 @@
 
 #include <memory>
 #include <string>
-#include <queue>
 #include <string_view>
+#include <cstdint>
 
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
@@ -31,7 +31,8 @@ public:
 	Session(
 		asio::ip::tcp::socket socket,
 		std::shared_ptr<CmdDispatcher> dispatcher,
-		std::shared_ptr<Log> log
+		std::shared_ptr<Log> log,
+		std::size_t buffercap
 	);
 
 	virtual ~Session();
@@ -41,15 +42,16 @@ public:
 	void Send(std::string message) override final;
 
 private:
+	asio::awaitable<void> AsyncSend(std::string message);
+
 	asio::awaitable<void> Reader();
 	asio::awaitable<void> Writer();
 
 	void Close();
 
-	std::queue<std::string> writequeue;
-	std::string clientaddr;
+	asio::experimental::concurrent_channel<void(asio::error_code, std::string)> writechannel;
 
-	asio::steady_timer timer;
+	std::string clientaddr;
 
 	std::unique_ptr<Framer> framer;
 	std::unique_ptr<Parser> parser;

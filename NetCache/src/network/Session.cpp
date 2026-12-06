@@ -1,9 +1,9 @@
-#include <chrono>
 #include <exception>
 #include <system_error>
 #include <optional>
 #include <array>
 #include <span>
+#include <vector>
 
 #include "protocol/netcache/FramerImpl.h"
 #include "protocol/netcache/ParserImpl.h"
@@ -13,19 +13,17 @@
 Session::Session(
 	asio::ip::tcp::socket socket,
 	std::shared_ptr<CmdDispatcher> dispatcher,
-	std::shared_ptr<Log> log
+	std::shared_ptr<Log> log,
+	std::size_t buffercap
 )
-	: writequeue(),
+	: writechannel(socket.get_executor(), buffercap),
 	clientaddr(socket.remote_endpoint().address().to_string()),
-	timer(socket.get_executor()),
 	framer(std::make_unique<FramerImpl>(log)),
 	parser(std::make_unique<ParserImpl>(log)),
 	socket(std::move(socket)),
 	dispatcher(dispatcher),
 	log(log)
 {
-	timer.expires_at(std::chrono::steady_clock::time_point::max());
-
 	log->Info("New session started with Client: {}", clientaddr);
 }
 
@@ -56,11 +54,13 @@ std::string_view Session::GetAddr()
 
 void Session::Send(std::string message)
 {
-	bool empty = writequeue.empty();
-	writequeue.push(std::move(message));
+	if (!writechannel.try_send(asio::error_code{}, std::move(message)))
+		log->Error("Write channel full or closed, dropping message");
+}
 
-	if (empty)
-		timer.cancel_one();
+asio::awaitable<void> Session::AsyncSend(std::string message)
+{
+	co_await writechannel.async_send(asio::error_code{}, std::move(message), asio::use_awaitable);
 }
 
 asio::awaitable<void> Session::Reader()
@@ -68,6 +68,7 @@ asio::awaitable<void> Session::Reader()
 	try
 	{
 		std::array<char, 1024> data;
+		std::vector<std::string> pending;
 
 		while (true)
 		{
@@ -91,14 +92,18 @@ asio::awaitable<void> Session::Reader()
 				std::span<char>(data).subspan(0, n)
 			);
 
-			framer->Feed(std::string_view(data.data(), n), [this](std::string_view frame)
+			pending.clear();
+			framer->Feed(std::string_view(data.data(), n), [&](std::string_view frame)
 			{
 				Parser::ParsedCmd parsedcmd = parser->Parse(frame);
-				std::optional<std::string> res = std::move(dispatcher->Dispatch(parsedcmd));
+				std::optional<std::string> res = dispatcher->Dispatch(parsedcmd);
 
 				if (res)
-					Send(std::move(*res));
+					pending.push_back(std::move(*res));
 			});
+
+			for (auto &res : pending)
+				co_await AsyncSend(std::move(res));
 		}
 	}
 
@@ -114,18 +119,9 @@ asio::awaitable<void> Session::Writer()
 {
 	try
 	{
-		while (socket.is_open())
+		while (true)
 		{
-			if (writequeue.empty())
-			{
-				asio::error_code ec;
-				co_await timer.async_wait(asio::redirect_error(asio::use_awaitable, ec));
-
-				continue;
-			}
-
-			std::string message = std::move(writequeue.front());
-			writequeue.pop();
+			std::string message = co_await writechannel.async_receive(asio::use_awaitable);
 
 			co_await asio::async_write(socket, asio::buffer(message), asio::use_awaitable);
 
@@ -148,6 +144,7 @@ asio::awaitable<void> Session::Writer()
 
 void Session::Close()
 {
-	socket.close();
-	timer.cancel();
+	asio::error_code ec;
+	socket.close(ec);
+	writechannel.close();
 }

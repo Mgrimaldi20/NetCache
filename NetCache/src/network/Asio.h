@@ -17,6 +17,8 @@
 #endif
 
 #include "asio.hpp"
+#include "asio/experimental/channel.hpp"
+#include "asio/experimental/concurrent_channel.hpp"
 
 #if defined(NETCACHE_MSVC)
 #pragma warning(pop)

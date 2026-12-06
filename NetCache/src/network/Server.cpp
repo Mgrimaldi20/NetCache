@@ -60,7 +60,7 @@ asio::awaitable<void> Server::Listener()
 				continue;
 			}
 
-			std::make_shared<Session>(std::move(socket), dispatcher, log)->Start();
+			std::make_shared<Session>(std::move(socket), dispatcher, log, 64)->Start();
 		}
 	}
 
