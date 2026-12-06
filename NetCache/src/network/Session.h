@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <cstdint>
+#include <atomic>
 
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
@@ -42,7 +43,7 @@ public:
 	void Send(std::string message) override final;
 
 private:
-	asio::awaitable<void> AsyncSend(std::string message);
+	asio::awaitable<bool> AsyncSend(std::string message);
 
 	asio::awaitable<void> Reader();
 	asio::awaitable<void> Writer();
@@ -59,6 +60,8 @@ private:
 	asio::ip::tcp::socket socket;
 	std::shared_ptr<CmdDispatcher> dispatcher;
 	std::shared_ptr<Log> log;
+
+	std::atomic<bool> closing;
 };
 
 #endif

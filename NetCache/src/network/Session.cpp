@@ -22,7 +22,8 @@ Session::Session(
 	parser(std::make_unique<ParserImpl>(log)),
 	socket(std::move(socket)),
 	dispatcher(dispatcher),
-	log(log)
+	log(log),
+	closing(false)
 {
 	log->Info("New session started with Client: {}", clientaddr);
 }
@@ -58,9 +59,17 @@ void Session::Send(std::string message)
 		log->Error("Write channel full or closed, dropping message");
 }
 
-asio::awaitable<void> Session::AsyncSend(std::string message)
+asio::awaitable<bool> Session::AsyncSend(std::string message)
 {
-	co_await writechannel.async_send(asio::error_code{}, std::move(message), asio::use_awaitable);
+	asio::error_code ec;
+
+	co_await writechannel.async_send(
+		asio::error_code{},
+		std::move(message),
+		asio::redirect_error(asio::use_awaitable, ec)
+	);
+
+	co_return !ec;
 }
 
 asio::awaitable<void> Session::Reader()
@@ -79,7 +88,7 @@ asio::awaitable<void> Session::Reader()
 				asio::redirect_error(asio::use_awaitable, ec)
 			);
 
-			if (ec == asio::error::eof)
+			if (ec == asio::error::operation_aborted || ec == asio::error::eof)
 				break;
 
 			if (ec)
@@ -103,13 +112,17 @@ asio::awaitable<void> Session::Reader()
 			});
 
 			for (auto &res : pending)
-				co_await AsyncSend(std::move(res));
+			{
+				if (!co_await AsyncSend(std::move(res)))
+					co_return;
+			}
 		}
 	}
 
 	catch (const std::exception &e)
 	{
-		log->Error("Session Reader error: {}", e.what());
+		if (!closing)
+			log->Error("Session Reader error: {}", e.what());
 	}
 
 	Close();
@@ -121,9 +134,23 @@ asio::awaitable<void> Session::Writer()
 	{
 		while (true)
 		{
-			std::string message = co_await writechannel.async_receive(asio::use_awaitable);
+			asio::error_code ec;
 
-			co_await asio::async_write(socket, asio::buffer(message), asio::use_awaitable);
+			std::string message = co_await writechannel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
+
+			if (ec == asio::error::operation_aborted || ec == asio::experimental::error::channel_closed)
+				break;
+
+			if (ec)
+				throw std::system_error(ec);
+
+			co_await asio::async_write(socket, asio::buffer(message), asio::redirect_error(asio::use_awaitable, ec));
+
+			if (ec == asio::error::operation_aborted)
+				break;
+
+			if (ec)
+				throw std::system_error(ec);
 
 			log->Debug(
 				"Wrote message to Client {}: [{} bytes] :: {}",
@@ -136,7 +163,8 @@ asio::awaitable<void> Session::Writer()
 
 	catch (const std::exception &e)
 	{
-		log->Error("Session Writer error: {}", e.what());
+		if(!closing)
+			log->Error("Session Writer error: {}", e.what());
 	}
 
 	Close();
@@ -144,7 +172,11 @@ asio::awaitable<void> Session::Writer()
 
 void Session::Close()
 {
+	if (closing.exchange(true))
+		return;
+
 	asio::error_code ec;
+	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
 	socket.close(ec);
 	writechannel.close();
 }
