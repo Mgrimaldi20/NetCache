@@ -6,6 +6,7 @@
 #include <string_view>
 #include <cstdint>
 #include <atomic>
+#include <functional>
 
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
@@ -29,11 +30,14 @@
 class Session : public Client, public std::enable_shared_from_this<Session>
 {
 public:
+	using DisconnectCallbackFn = std::function<void(std::shared_ptr<Session>)>;
+
 	Session(
 		asio::ip::tcp::socket socket,
 		std::shared_ptr<CmdDispatcher> dispatcher,
 		std::shared_ptr<Log> log,
-		std::size_t buffercap
+		std::size_t buffercap,
+		DisconnectCallbackFn dccbfn = nullptr
 	);
 
 	virtual ~Session();
@@ -60,6 +64,8 @@ private:
 	asio::ip::tcp::socket socket;
 	std::shared_ptr<CmdDispatcher> dispatcher;
 	std::shared_ptr<Log> log;
+
+	DisconnectCallbackFn dccbfn;
 
 	std::atomic<bool> closing;
 };

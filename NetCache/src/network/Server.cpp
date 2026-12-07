@@ -1,7 +1,5 @@
 #include <system_error>
 
-#include "Session.h"
-
 #include "Server.h"
 
 constexpr int NET_SIGINT = SIGINT;
@@ -10,14 +8,15 @@ constexpr int NET_SIGTERM = SIGTERM;
 Server::Server(
 	asio::io_context &ioctx,
 	asio::ip::port_type port,
-	std::shared_ptr<Log> log,
 	std::shared_ptr<CmdDispatcher> dispatcher,
+	std::shared_ptr<Log> log,
 	std::atomic<bool> &endserver,
-	std::condition_variable &cleanupcv
+	std::condition_variable &cleanupcv,
+	Session::DisconnectCallbackFn dccbfn
 )
 	: ioctx(ioctx),
-	log(log),
 	dispatcher(dispatcher),
+	log(log),
 	endserver(endserver),
 	cleanupcv(cleanupcv),
 	signals(ioctx, NET_SIGINT, NET_SIGTERM),
@@ -26,7 +25,7 @@ Server::Server(
 	RegisterSignals();
 
 	// start the server and listen for incoming connections on the specified port number
-	asio::co_spawn(ioctx, Listener(), asio::detached);
+	asio::co_spawn(ioctx, Listener(dccbfn), asio::detached);
 
 	log->Info("Server started, listening on port: {}", port);
 	log->Info("Press Ctrl/Cmd + C to exit...");
@@ -39,7 +38,7 @@ Server::~Server()
 	signals.cancel();
 }
 
-asio::awaitable<void> Server::Listener()
+asio::awaitable<void> Server::Listener(Session::DisconnectCallbackFn dccbfn)
 {
 	try
 	{
@@ -60,7 +59,7 @@ asio::awaitable<void> Server::Listener()
 				continue;
 			}
 
-			std::make_shared<Session>(std::move(socket), dispatcher, log, 64)->Start();
+			std::make_shared<Session>(std::move(socket), dispatcher, log, 64, dccbfn)->Start();
 		}
 	}
 

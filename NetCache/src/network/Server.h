@@ -7,6 +7,7 @@
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
 
+#include "Session.h"
 #include "Asio.h"
 
 /*
@@ -20,10 +21,11 @@ public:
 	Server(
 		asio::io_context &ioctx,
 		asio::ip::port_type port,
-		std::shared_ptr<Log> log,
 		std::shared_ptr<CmdDispatcher> dispatcher,
+		std::shared_ptr<Log> log,
 		std::atomic<bool> &endserver,
-		std::condition_variable &cleanupcv
+		std::condition_variable &cleanupcv,
+		Session::DisconnectCallbackFn dccbfn = nullptr
 	);
 
 	Server(const Server &) = delete;
@@ -35,15 +37,15 @@ public:
 	~Server();
 
 private:
-	asio::awaitable<void> Listener();
+	asio::awaitable<void> Listener(Session::DisconnectCallbackFn dccbfn);
 
 	void RegisterSignals();
 	void Stop();
 
 	std::reference_wrapper<asio::io_context> ioctx;
 	asio::ip::port_type port;
-	std::shared_ptr<Log> log;
 	std::shared_ptr<CmdDispatcher> dispatcher;
+	std::shared_ptr<Log> log;
 
 	std::reference_wrapper<std::atomic<bool>> endserver;
 	std::reference_wrapper<std::condition_variable> cleanupcv;

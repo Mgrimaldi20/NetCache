@@ -14,7 +14,8 @@ Session::Session(
 	asio::ip::tcp::socket socket,
 	std::shared_ptr<CmdDispatcher> dispatcher,
 	std::shared_ptr<Log> log,
-	std::size_t buffercap
+	std::size_t buffercap,
+	DisconnectCallbackFn dccbfn
 )
 	: writechannel(socket.get_executor(), buffercap),
 	clientaddr(socket.remote_endpoint().address().to_string()),
@@ -23,6 +24,7 @@ Session::Session(
 	socket(std::move(socket)),
 	dispatcher(dispatcher),
 	log(log),
+	dccbfn(dccbfn),
 	closing(false)
 {
 	log->Info("New session started with Client: {}", clientaddr);
@@ -179,4 +181,10 @@ void Session::Close()
 	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
 	socket.close(ec);
 	writechannel.close();
+
+	if (dccbfn)
+	{
+		auto cbfn = std::move(dccbfn);
+		cbfn(shared_from_this());
+	}
 }

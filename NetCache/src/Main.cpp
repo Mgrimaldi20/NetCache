@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 
 		const unsigned int numthreads = []()
 		{
-			auto count = std::thread::hardware_concurrency() * 2;
+			auto count = std::thread::hardware_concurrency();
 			return (count == 0) ? NET_DEFAULT_THREADS : count;
 		}();
 
@@ -113,22 +113,13 @@ int main(int argc, char **argv)
 		}
 
 		asio::io_context ioctx;
+		asio::thread_pool pool(numthreads);
 
-		Server server(ioctx, serverport, log, dispatcher, endserver, cleanupcv);
+		Server server(ioctx, serverport, dispatcher, log, endserver, cleanupcv);
 
 		log->Info("Started NetCache");
 		
 		ioctx.run();
-
-		/*auto threads = std::views::repeat(0, numthreads)
-			| std::views::transform([&ioctx](auto)
-			{
-				return std::jthread([&ioctx]()
-				{
-					ioctx.run();
-				});
-			})
-			| std::ranges::to<std::vector>();*/
 
 		{
 			std::mutex cvmtx;
