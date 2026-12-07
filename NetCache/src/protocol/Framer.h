@@ -18,7 +18,7 @@ public:
 	Framer() = default;
 	virtual ~Framer() = default;
 
-	virtual void Feed(std::string_view data, FrameCallbackFn cbfn) = 0;
+	virtual void Feed(std::string_view data, FrameCallbackFn CbFn) = 0;
 };
 
 #endif

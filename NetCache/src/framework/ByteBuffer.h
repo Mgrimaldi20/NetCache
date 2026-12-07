@@ -1,6 +1,7 @@
 #ifndef NETCACHE_FRAMEWORK_BYTEBUFFER_H
 #define NETCACHE_FRAMEWORK_BYTEBUFFER_H
 
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <stdexcept>
@@ -8,6 +9,7 @@
 #include <memory>
 #include <bit>
 #include <type_traits>
+#include <typeinfo>
 
 #include "Concepts.h"
 
@@ -58,9 +60,10 @@ template<Concepts::ValidUIntType T>
 inline T ByteBuffer::PeekUInt()
 {
 	if (Size() < sizeof(T))
-		throw std::runtime_error("Insufficient data for integer read");
+		throw std::runtime_error("Insufficient data for integer '{}' read", typeid(T).name());
 
-	T value = *std::start_lifetime_as<T>(buffer.data());
+	T value = 0;
+	std::memcpy(&value, bytes.data(), sizeof(value));
 
 	if constexpr (std::endian::native == std::endian::little)
 		value = std::byteswap(value);

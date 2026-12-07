@@ -17,7 +17,7 @@ FramerImpl::~FramerImpl()
 	log->Info("Closing Framer for Client");
 }
 
-void FramerImpl::Feed(std::string_view data, FrameCallbackFn cbfn)
+void FramerImpl::Feed(std::string_view data, FrameCallbackFn CbFn)
 {
 	while (!data.empty())
 	{
@@ -28,7 +28,7 @@ void FramerImpl::Feed(std::string_view data, FrameCallbackFn cbfn)
 				const std::size_t req = NC_HEADER_SIZE - pending.size();
 				const std::size_t amnt = std::min(req, data.size());
 
-				pending.append(data, amnt);
+				pending.append(data.substr(0, amnt));
 				data.remove_prefix(amnt);
 
 				if (pending.size() < NC_HEADER_SIZE)
@@ -38,19 +38,25 @@ void FramerImpl::Feed(std::string_view data, FrameCallbackFn cbfn)
 			const std::size_t framesize = GetFrameSize(pending);
 			if (pending.size() < framesize)
 			{
-				const std::size_t req = NC_HEADER_SIZE - pending.size();
+				if (pending.capacity() < framesize)
+					pending.reserve(framesize);
+
+				const std::size_t req = framesize - pending.size();
 				const std::size_t amnt = std::min(req, data.size());
 
-				pending.append(data, amnt);
+				pending.append(data.substr(0, amnt));
 				data.remove_prefix(amnt);
 
 				if (pending.size() < framesize)
 					return;
 			}
 
-			cbfn(std::string_view(pending.data(), framesize));
+			CbFn(std::string_view(pending.data(), framesize));
 
-			pending.erase(0, framesize);
+			pending.clear();
+
+			if (pending.capacity() > NC_LARGE_FRAME_SIZE)
+				pending.shrink_to_fit();
 
 			continue;
 		}
@@ -64,11 +70,12 @@ void FramerImpl::Feed(std::string_view data, FrameCallbackFn cbfn)
 		const std::size_t framesize = GetFrameSize(data);
 		if (data.size() < framesize)
 		{
+			pending.reserve(framesize);
 			pending.assign(data);
 			return;
 		}
 
-		cbfn(data.substr(0, framesize));
+		CbFn(data.substr(0, framesize));
 
 		data.remove_prefix(framesize);
 	}
@@ -81,7 +88,8 @@ std::uint32_t FramerImpl::ReadUInt32(std::string_view bytes)
 	if (bytes.size() < UINT32_SIZE)
 		throw std::runtime_error("Insufficient data for 32 bit integer read");
 
-	std::uint32_t value = *std::start_lifetime_as<std::uint32_t>(bytes.data());
+	std::uint32_t value = 0;
+	std::memcpy(&value, bytes.data(), sizeof(value));
 
 	if constexpr (std::endian::native == std::endian::little)
 		value = std::byteswap(value);
@@ -98,10 +106,10 @@ std::size_t FramerImpl::GetFrameSize(std::string_view data)
 	{
 		throw std::runtime_error(
 			std::format(
-				"Invalid magic, expected: {}, got: {}{}",
+				"Invalid magic, expected: {}, got: 0x{:02x}{:02x}",
 				NC_PROTO_NAME,
-				data[0],
-				data[1]
+				static_cast<unsigned char>(data[0]),
+				static_cast<unsigned char>(data[1])
 			)
 		);
 	}
