@@ -195,7 +195,7 @@ asio::awaitable<void> Session::Writer()
 				totalbytes,
 				batch | std::views::transform([](const std::string &s)
 				{
-					return std::span<const char>(s.data(), s.size());
+					return std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t *>(s.data()), s.size());
 				})
 			);
 		}
