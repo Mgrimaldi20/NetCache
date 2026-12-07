@@ -7,6 +7,12 @@
 
 #include "protocol/Parser.h"
 
+/*
+* Class: ParserImpl
+* Implementation of the Parser interface to breaks up parts of the message into logical components, params, etc.
+*
+*	Parse: Breaks up the message into a parsed command, returns the command ID with an args list
+*/
 class ParserImpl : public Parser
 {
 public:

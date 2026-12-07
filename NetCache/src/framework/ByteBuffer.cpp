@@ -69,5 +69,5 @@ ByteBuffer &ByteBuffer::WriteString(std::string &&str)
 
 ByteBuffer &ByteBuffer::WriteString(std::string_view str)
 {
-	return WriteString(str);
+	return WriteString(std::string(str));
 }

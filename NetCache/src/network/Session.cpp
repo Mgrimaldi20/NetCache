@@ -80,7 +80,6 @@ asio::awaitable<void> Session::Reader()
 	try
 	{
 		std::array<char, 1024> data;
-		std::vector<std::string> pending;
 
 		while (true)
 		{
@@ -104,20 +103,18 @@ asio::awaitable<void> Session::Reader()
 				std::span<char>(data).subspan(0, n)
 			);
 
-			pending.clear();
-			framer->Feed(std::string_view(data.data(), n), [&](std::string_view frame)
+			framer->Push(std::string_view(data.data(), n));
+
+			while (auto frame = framer->NextFrame())
 			{
-				Parser::ParsedCmd parsedcmd = parser->Parse(frame);
+				Parser::ParsedCmd parsedcmd = parser->Parse(*frame);
 				std::optional<std::string> res = dispatcher->Dispatch(parsedcmd);
 
 				if (res)
-					pending.push_back(std::move(*res));
-			});
-
-			for (auto &res : pending)
-			{
-				if (!co_await AsyncSend(std::move(res)))
-					co_return;
+				{
+					if (!co_await AsyncSend(std::move(*res)))
+						co_return;
+				}
 			}
 		}
 	}

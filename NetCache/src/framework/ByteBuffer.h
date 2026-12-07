@@ -63,7 +63,7 @@ inline T ByteBuffer::PeekUInt()
 		throw std::runtime_error("Insufficient data for integer '{}' read", typeid(T).name());
 
 	T value = 0;
-	std::memcpy(&value, bytes.data(), sizeof(value));
+	std::memcpy(&value, buffer.data(), sizeof(value));
 
 	if constexpr (std::endian::native == std::endian::little)
 		value = std::byteswap(value);

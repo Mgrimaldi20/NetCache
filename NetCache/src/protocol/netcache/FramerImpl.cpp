@@ -7,7 +7,9 @@
 
 FramerImpl::FramerImpl(std::shared_ptr<Log> log)
 	: log(log),
-	pending()
+	pending(),
+	unconsumed(),
+	clearpending(false)
 {
 	log->Info("New Framer created for Client");
 }
@@ -17,68 +19,73 @@ FramerImpl::~FramerImpl()
 	log->Info("Closing Framer for Client");
 }
 
-void FramerImpl::Feed(std::string_view data, FrameCallbackFn CbFn)
+void FramerImpl::Push(std::string_view data)
 {
-	while (!data.empty())
+	ClearPrevFrame();
+	unconsumed = data;
+}
+
+std::optional<std::string_view> FramerImpl::NextFrame()
+{
+	ClearPrevFrame();
+
+	if (unconsumed.empty())
+		return std::nullopt;
+
+	if (!pending.empty())
 	{
-		if (!pending.empty())
+		if (pending.size() < NC_HEADER_SIZE)
 		{
+			const std::size_t req = NC_HEADER_SIZE - pending.size();
+			const std::size_t amnt = std::min(req, unconsumed.size());
+
+			pending.append(unconsumed.substr(0, amnt));
+			unconsumed.remove_prefix(amnt);
+
 			if (pending.size() < NC_HEADER_SIZE)
-			{
-				const std::size_t req = NC_HEADER_SIZE - pending.size();
-				const std::size_t amnt = std::min(req, data.size());
+				return std::nullopt;
+		}
 
-				pending.append(data.substr(0, amnt));
-				data.remove_prefix(amnt);
+		const std::size_t framesize = GetFrameSize(pending);
+		if (pending.size() < framesize)
+		{
+			if (pending.capacity() < framesize)
+				pending.reserve(framesize);
 
-				if (pending.size() < NC_HEADER_SIZE)
-					return;
-			}
+			const std::size_t req = framesize - pending.size();
+			const std::size_t amnt = std::min(req, unconsumed.size());
 
-			const std::size_t framesize = GetFrameSize(pending);
+			pending.append(unconsumed.substr(0, amnt));
+			unconsumed.remove_prefix(amnt);
+
 			if (pending.size() < framesize)
-			{
-				if (pending.capacity() < framesize)
-					pending.reserve(framesize);
-
-				const std::size_t req = framesize - pending.size();
-				const std::size_t amnt = std::min(req, data.size());
-
-				pending.append(data.substr(0, amnt));
-				data.remove_prefix(amnt);
-
-				if (pending.size() < framesize)
-					return;
-			}
-
-			CbFn(std::string_view(pending.data(), framesize));
-
-			pending.clear();
-
-			if (pending.capacity() > NC_LARGE_FRAME_SIZE)
-				pending.shrink_to_fit();
-
-			continue;
+				return std::nullopt;
 		}
 
-		if (data.size() < NC_HEADER_SIZE)
-		{
-			pending.assign(data);
-			return;
-		}
-
-		const std::size_t framesize = GetFrameSize(data);
-		if (data.size() < framesize)
-		{
-			pending.reserve(framesize);
-			pending.assign(data);
-			return;
-		}
-
-		CbFn(data.substr(0, framesize));
-
-		data.remove_prefix(framesize);
+		clearpending = true;
+		return std::string_view(pending.data(), framesize);
 	}
+
+	if (unconsumed.size() < NC_HEADER_SIZE)
+	{
+		pending.assign(unconsumed);
+		unconsumed = {};
+		return std::nullopt;
+	}
+
+	const std::size_t framesize = GetFrameSize(unconsumed);
+	if (unconsumed.size() < framesize)
+	{
+		pending.reserve(framesize);
+		pending.assign(unconsumed);
+		unconsumed = {};
+		return std::nullopt;
+	}
+
+	std::string_view frame = unconsumed.substr(0, framesize);
+	unconsumed.remove_prefix(framesize);
+
+	return frame;
 }
 
 std::uint32_t FramerImpl::ReadUInt32(std::string_view bytes)
@@ -95,6 +102,19 @@ std::uint32_t FramerImpl::ReadUInt32(std::string_view bytes)
 		value = std::byteswap(value);
 
 	return value;
+}
+
+void FramerImpl::ClearPrevFrame()
+{
+	if (clearpending)
+	{
+		pending.clear();
+
+		if (pending.capacity() > NC_LARGE_FRAME_SIZE)
+			pending.shrink_to_fit();
+
+		clearpending = false;
+	}
 }
 
 std::size_t FramerImpl::GetFrameSize(std::string_view data)
