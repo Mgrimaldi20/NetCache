@@ -4,6 +4,7 @@
 #include <array>
 #include <span>
 #include <vector>
+#include <ranges>
 
 #include "protocol/netcache/FramerImpl.h"
 #include "protocol/netcache/ParserImpl.h"
@@ -15,7 +16,7 @@ Session::Session(
 	std::shared_ptr<CmdDispatcher> dispatcher,
 	std::shared_ptr<Log> log,
 	std::size_t buffercap,
-	DisconnectCallbackFn dccbfn
+	DisconnectCallbackFn DscCbFn
 )
 	: writechannel(socket.get_executor(), buffercap),
 	clientaddr(socket.remote_endpoint().address().to_string()),
@@ -24,7 +25,7 @@ Session::Session(
 	socket(std::move(socket)),
 	dispatcher(dispatcher),
 	log(log),
-	dccbfn(dccbfn),
+	DscCbFn(DscCbFn),
 	closing(false)
 {
 	log->Info("New session started with Client: {}", clientaddr);
@@ -134,9 +135,20 @@ asio::awaitable<void> Session::Writer()
 {
 	try
 	{
+		std::vector<std::string> batch;
+		std::vector<asio::const_buffer> buffers;
+
+		std::size_t maxbatchsize = 64;
+
+		batch.reserve(maxbatchsize);
+		buffers.reserve(maxbatchsize);
+
 		while (true)
 		{
 			asio::error_code ec;
+
+			batch.clear();
+			buffers.clear();
 
 			std::string message = co_await writechannel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
 
@@ -146,7 +158,29 @@ asio::awaitable<void> Session::Writer()
 			if (ec)
 				throw std::system_error(ec);
 
-			co_await asio::async_write(socket, asio::buffer(message), asio::redirect_error(asio::use_awaitable, ec));
+			batch.push_back(std::move(message));
+
+			while (batch.size() < maxbatchsize)
+			{
+				bool more = writechannel.try_receive([&](asio::error_code recvec, std::string msg)
+				{
+					if (!recvec)
+						batch.push_back(std::move(msg));
+				});
+
+				if (!more)
+					break;
+			}
+
+			std::size_t totalbytes = 0;
+
+			for (const auto &msg : batch)
+			{
+				buffers.push_back(asio::buffer(msg));
+				totalbytes += msg.size();
+			}
+
+			co_await asio::async_write(socket, buffers, asio::redirect_error(asio::use_awaitable, ec));
 
 			if (ec == asio::error::operation_aborted)
 				break;
@@ -155,10 +189,14 @@ asio::awaitable<void> Session::Writer()
 				throw std::system_error(ec);
 
 			log->Debug(
-				"Wrote message to Client {}: [{} bytes] :: {}",
+				"Wrote {} message(s) to Client {}: [{} bytes] :: {}",
+				batch.size(),
 				clientaddr,
-				message.size(),
-				std::span<char>(message).subspan(0, message.size())
+				totalbytes,
+				batch | std::views::transform([](const std::string &s)
+				{
+					return std::span<const char>(s.data(), s.size());
+				})
 			);
 		}
 	}
@@ -182,9 +220,9 @@ void Session::Close()
 	socket.close(ec);
 	writechannel.close();
 
-	if (dccbfn)
+	if (DscCbFn)
 	{
-		auto cbfn = std::move(dccbfn);
-		cbfn(shared_from_this());
+		auto CbFn = std::move(DscCbFn);
+		CbFn(shared_from_this());
 	}
 }

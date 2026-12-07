@@ -37,7 +37,7 @@ public:
 		std::shared_ptr<CmdDispatcher> dispatcher,
 		std::shared_ptr<Log> log,
 		std::size_t buffercap,
-		DisconnectCallbackFn dccbfn = nullptr
+		DisconnectCallbackFn DscCbFn = nullptr
 	);
 
 	virtual ~Session();
@@ -65,7 +65,7 @@ private:
 	std::shared_ptr<CmdDispatcher> dispatcher;
 	std::shared_ptr<Log> log;
 
-	DisconnectCallbackFn dccbfn;
+	DisconnectCallbackFn DscCbFn;
 
 	std::atomic<bool> closing;
 };
