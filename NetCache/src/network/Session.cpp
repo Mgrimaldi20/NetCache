@@ -34,23 +34,19 @@ Session::Session(
 
 Session::~Session()
 {
-	asio::error_code ec;
-	socket.close(ec);
-
 	log->Info("Session ended with Client: {}", clientaddr);
 }
 
 void Session::Start()
 {
-	asio::co_spawn(
-		socket.get_executor(),
-		[self = shared_from_this()] { return self->Reader(); },
-		asio::detached
-	);
+	using namespace asio::experimental::awaitable_operators;
 
 	asio::co_spawn(
 		socket.get_executor(),
-		[self = shared_from_this()] { return self->Writer(); },
+		[](std::shared_ptr<Session> self) -> asio::awaitable<void>
+		{
+			co_await (self->Reader() && self->Writer());
+		}(shared_from_this()),
 		asio::detached
 	);
 }
@@ -218,6 +214,7 @@ void Session::Close()
 
 	asio::error_code ec;
 	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
+	socket.close(ec);
 	writechannel.close();
 
 	if (auto CbFn = std::exchange(DscCbFn, nullptr))
