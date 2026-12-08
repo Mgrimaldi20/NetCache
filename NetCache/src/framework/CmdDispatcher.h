@@ -38,7 +38,7 @@ public:
 	CmdDispatcher(std::shared_ptr<Log> log);
 	~CmdDispatcher();
 
-	CmdDispatcher &Register(std::string cmdid, CmdDispatcher::CmdHandlerFn fn);
+	CmdDispatcher &Register(std::string cmdid, CmdDispatcher::CmdHandlerFn HandlerFn);
 
 	template<typename ...Pairs>
 		requires Concepts::ValidPairs<std::string, CmdDispatcher::CmdHandlerFn, Pairs...>

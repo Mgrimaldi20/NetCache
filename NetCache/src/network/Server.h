@@ -25,7 +25,7 @@ public:
 		std::shared_ptr<Log> log,
 		std::atomic<bool> &endserver,
 		std::condition_variable &cleanupcv,
-		Session::DisconnectCallbackFn dccbfn = nullptr
+		Session::DisconnectCallbackFn DscCbFn = nullptr
 	);
 
 	Server(const Server &) = delete;
@@ -37,7 +37,7 @@ public:
 	~Server();
 
 private:
-	asio::awaitable<void> Listener(Session::DisconnectCallbackFn dccbfn);
+	asio::awaitable<void> Listener(Session::DisconnectCallbackFn DscCbFn);
 
 	void RegisterSignals();
 	void Stop();

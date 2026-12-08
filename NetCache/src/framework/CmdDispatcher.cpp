@@ -2,9 +2,9 @@
 
 CmdDispatcher::CmdDispatcher(std::shared_ptr<Log> log)
 	: handlers(),
-	log(log)
+	log(std::move(log))
 {
-	log->Info("Command Dispatcher started");
+	this->log->Info("Command Dispatcher started");
 }
 
 CmdDispatcher::~CmdDispatcher()
@@ -12,9 +12,9 @@ CmdDispatcher::~CmdDispatcher()
 	log->Info("Shutting down the Command Dispatcher");
 }
 
-CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdDispatcher::CmdHandlerFn fn)
+CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdDispatcher::CmdHandlerFn HandlerFn)
 {
-	auto [it, inserted] = handlers.insert_or_assign(std::move(cmdid), std::move(fn));
+	auto [it, inserted] = handlers.insert_or_assign(std::move(cmdid), std::move(HandlerFn));
 
 	const auto id = std::span<const char>(it->first);
 

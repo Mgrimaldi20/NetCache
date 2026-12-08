@@ -2,9 +2,11 @@
 #define NETCACHE_APPLICATION_CMD_CMD_H
 
 #include <memory>
+#include <utility>
+
+#include "framework/CmdDispatcher.h"
 
 #include "application/KVStore.h"
-#include "framework/CmdDispatcher.h"
 
 /*
 * Class: Cmd
@@ -16,7 +18,7 @@ class Cmd
 {
 public:
 	Cmd(std::shared_ptr<KVStore> kvstore)
-		: kvstore(kvstore)
+		: kvstore(std::move(kvstore))
 	{
 	}
 

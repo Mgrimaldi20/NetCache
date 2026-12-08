@@ -6,7 +6,7 @@
 #include "FramerImpl.h"
 
 FramerImpl::FramerImpl(std::shared_ptr<Log> log)
-	: log(log),
+	: log(std::move(log)),
 	pending(),
 	unconsumed(),
 	clearpending(false)

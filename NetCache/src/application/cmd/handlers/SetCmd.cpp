@@ -3,7 +3,7 @@
 #include "SetCmd.h"
 
 SetCmd::SetCmd(std::shared_ptr<KVStore> kvstore)
-	: Cmd(kvstore)
+	: Cmd(std::move(kvstore))
 {
 }
 

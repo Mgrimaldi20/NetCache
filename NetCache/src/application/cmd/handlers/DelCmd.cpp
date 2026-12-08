@@ -3,7 +3,7 @@
 #include "DelCmd.h"
 
 DelCmd::DelCmd(std::shared_ptr<KVStore> kvstore)
-	: Cmd(kvstore)
+	: Cmd(std::move(kvstore))
 {
 }
 

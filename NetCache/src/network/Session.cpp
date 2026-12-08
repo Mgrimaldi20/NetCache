@@ -5,6 +5,7 @@
 #include <span>
 #include <vector>
 #include <ranges>
+#include <utility>
 
 #include "protocol/netcache/FramerImpl.h"
 #include "protocol/netcache/ParserImpl.h"
@@ -23,9 +24,9 @@ Session::Session(
 	framer(std::make_unique<FramerImpl>(log)),
 	parser(std::make_unique<ParserImpl>(log)),
 	socket(std::move(socket)),
-	dispatcher(dispatcher),
-	log(log),
-	DscCbFn(DscCbFn),
+	dispatcher(std::move(dispatcher)),
+	log(std::move(log)),
+	DscCbFn(std::move(DscCbFn)),
 	closing(false)
 {
 	log->Info("New session started with Client: {}", clientaddr);
@@ -33,6 +34,9 @@ Session::Session(
 
 Session::~Session()
 {
+	asio::error_code ec;
+	socket.close(ec);
+
 	log->Info("Session ended with Client: {}", clientaddr);
 }
 
@@ -214,12 +218,8 @@ void Session::Close()
 
 	asio::error_code ec;
 	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
-	socket.close(ec);
 	writechannel.close();
 
-	if (DscCbFn)
-	{
-		auto CbFn = std::move(DscCbFn);
+	if (auto CbFn = std::exchange(DscCbFn, nullptr))
 		CbFn(shared_from_this());
-	}
 }

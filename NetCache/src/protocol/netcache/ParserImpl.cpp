@@ -1,11 +1,10 @@
 #include <stdexcept>
 #include <memory>
-#include <bit>
 
 #include "ParserImpl.h"
 
 ParserImpl::ParserImpl(std::shared_ptr<Log> log)
-	: log(log)
+	: log(std::move(log))
 {
 	log->Info("New Parser created for Client");
 }
@@ -52,7 +51,8 @@ std::uint32_t ParserImpl::ReadUInt32(std::string_view bytes)
 	if (bytes.size() < UINT32_SIZE)
 		throw std::runtime_error("Insufficient data for 32 bit integer read");
 
-	std::uint32_t value = *std::start_lifetime_as<std::uint32_t>(bytes.data());
+	std::uint32_t value = 0;
+	std::memcpy(&value, bytes.data(), sizeof(value));
 
 	if constexpr (std::endian::native == std::endian::little)
 		value = std::byteswap(value);

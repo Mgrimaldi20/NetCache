@@ -9,8 +9,8 @@ CvarSystem::CvarSystem(std::filesystem::path fullpath, std::shared_ptr<Log> log,
 	: cvars(),
 	mtx(),
 	fullpath(std::move(fullpath)),
-	log(log),
-	cvarmode(cvarmode)
+	log(std::move(log)),
+	cvarmode(std::move(cvarmode))
 {
 	if (this->fullpath.empty())
 		throw std::runtime_error("The full path provided to the Cvar System is empty");
@@ -36,7 +36,7 @@ CvarSystem::CvarSystem(std::filesystem::path fullpath, std::shared_ptr<Log> log,
 
 	Deserialize(cfgfile);
 
-	log->Info("Cvar System started: {}", filename);
+	this->log->Info("Cvar System started: {}", filename);
 }
 
 CvarSystem::~CvarSystem()
