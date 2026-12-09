@@ -9,8 +9,6 @@
 #include <functional>
 #include <thread>
 #include <ranges>
-#include <condition_variable>
-#include <mutex>
 
 #include "framework/log/Log.h"
 #include "framework/log/driver/Driver.h"
@@ -46,10 +44,6 @@ int main(int argc, char **argv)
 	{
 		if (!ValidateOptions(argc, argv))
 			return 1;
-
-		std::atomic<bool> endserver;
-		std::atomic<bool> restartserver;
-		std::condition_variable cleanupcv;
 
 		std::shared_ptr<Policy> levelpolicy = std::make_shared<LevelPolicy>(Entry::Level::Debug);
 		std::shared_ptr<Policy> stracepolicy = std::make_shared<StacktracePolicy>(Entry::Level::Fatal);
@@ -106,27 +100,20 @@ int main(int argc, char **argv)
 		{
 			log->Warn(
 				"The number of threads avaliable is equal to the default number [{}]. "
-				"If this is not correct, you may wish to restart NetCache as the correct number of system threads ",
+				"If this is not correct, you may wish to restart NetCache as the correct number of system threads "
 				"have not been detected. If this is correct, then you may ignore this warning",
 				NET_DEFAULT_THREADS
 			);
 		}
 
-		asio::io_context ioctx;
 		asio::thread_pool pool(numthreads);
 		log->Info("Created worker thread pool with: {} threads", numthreads);
 
-		Server server(ioctx, serverport, dispatcher, log, endserver, cleanupcv);
+		Server server(pool, serverport, dispatcher, log);
 
 		log->Info("Started NetCache");
-		
-		ioctx.run();
 
-		{
-			std::mutex cvmtx;
-			std::unique_lock lock(cvmtx);
-			cleanupcv.wait(lock, [&endserver]() { return endserver.load(); });
-		}
+		pool.join();
 
 		log->Info("NetCache server is exiting...");
 	}

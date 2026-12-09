@@ -42,7 +42,8 @@ public:
 
 	virtual ~Session();
 
-	void Start() override final;
+	void Start();
+
 	std::string_view GetAddr() override final;
 	void Send(std::string message) override final;
 

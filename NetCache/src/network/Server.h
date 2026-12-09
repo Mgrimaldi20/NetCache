@@ -2,7 +2,6 @@
 #define NETCACHE_NETWORK_SERVER_H
 
 #include <memory>
-#include <functional>
 
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
@@ -19,12 +18,10 @@ class Server
 {
 public:
 	Server(
-		asio::io_context &ioctx,
+		asio::thread_pool &pool,
 		asio::ip::port_type port,
 		std::shared_ptr<CmdDispatcher> dispatcher,
 		std::shared_ptr<Log> log,
-		std::atomic<bool> &endserver,
-		std::condition_variable &cleanupcv,
 		Session::DisconnectCallbackFn DscCbFn = nullptr
 	);
 
@@ -37,18 +34,14 @@ public:
 	~Server();
 
 private:
-	asio::awaitable<void> Listener(Session::DisconnectCallbackFn DscCbFn);
+	asio::awaitable<void> Listener(asio::thread_pool &pool, Session::DisconnectCallbackFn DscCbFn);
 
 	void RegisterSignals();
 	void Stop();
 
-	std::reference_wrapper<asio::io_context> ioctx;
 	asio::ip::port_type port;
 	std::shared_ptr<CmdDispatcher> dispatcher;
 	std::shared_ptr<Log> log;
-
-	std::reference_wrapper<std::atomic<bool>> endserver;
-	std::reference_wrapper<std::condition_variable> cleanupcv;
 
 	asio::signal_set signals;
 	asio::ip::tcp::acceptor acceptor;

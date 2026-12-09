@@ -20,7 +20,6 @@ Session::Session(
 	DisconnectCallbackFn DscCbFn
 )
 	: writechannel(socket.get_executor(), buffercap),
-	clientaddr(socket.remote_endpoint().address().to_string()),
 	framer(std::make_unique<FramerImpl>(log)),
 	parser(std::make_unique<ParserImpl>(log)),
 	socket(std::move(socket)),
@@ -29,6 +28,10 @@ Session::Session(
 	DscCbFn(std::move(DscCbFn)),
 	closing(false)
 {
+	asio::error_code ec;
+	auto ep = this->socket.remote_endpoint(ec);
+	clientaddr = ec ? "unknown" : ep.address().to_string();
+
 	log->Info("New session started with Client: {}", clientaddr);
 }
 
@@ -214,7 +217,8 @@ void Session::Close()
 
 	asio::error_code ec;
 	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
-	socket.close(ec);
+	socket.cancel(ec);
+
 	writechannel.close();
 
 	if (auto CbFn = std::exchange(DscCbFn, nullptr))

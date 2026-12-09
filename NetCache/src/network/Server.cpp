@@ -6,26 +6,21 @@ constexpr int NET_SIGINT = SIGINT;
 constexpr int NET_SIGTERM = SIGTERM;
 
 Server::Server(
-	asio::io_context &ioctx,
+	asio::thread_pool &pool,
 	asio::ip::port_type port,
 	std::shared_ptr<CmdDispatcher> dispatcher,
 	std::shared_ptr<Log> log,
-	std::atomic<bool> &endserver,
-	std::condition_variable &cleanupcv,
 	Session::DisconnectCallbackFn DscCbFn
 )
-	: ioctx(ioctx),
-	dispatcher(std::move(dispatcher)),
+	: dispatcher(std::move(dispatcher)),
 	log(std::move(log)),
-	endserver(endserver),
-	cleanupcv(cleanupcv),
-	signals(ioctx, NET_SIGINT, NET_SIGTERM),
-	acceptor(ioctx, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), port))
+	signals(pool, NET_SIGINT, NET_SIGTERM),
+	acceptor(pool, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), port))
 {
 	RegisterSignals();
 
 	// start the server and listen for incoming connections on the specified port number
-	asio::co_spawn(ioctx, Listener(std::move(DscCbFn)), asio::detached);
+	asio::co_spawn(pool, Listener(pool, std::move(DscCbFn)), asio::detached);
 
 	this->log->Info("Server started, listening on port: {}", port);
 	this->log->Info("Press Ctrl/Cmd + C to exit...");
@@ -38,14 +33,17 @@ Server::~Server()
 	signals.cancel();
 }
 
-asio::awaitable<void> Server::Listener(Session::DisconnectCallbackFn DscCbFn)
+asio::awaitable<void> Server::Listener(asio::thread_pool &pool, Session::DisconnectCallbackFn DscCbFn)
 {
 	try
 	{
 		while (true)
 		{
 			asio::error_code ec;
-			auto socket = co_await acceptor.async_accept(asio::redirect_error(asio::use_awaitable, ec));
+			auto socket = co_await acceptor.async_accept(
+				asio::make_strand(pool),
+				asio::redirect_error(asio::use_awaitable, ec)
+			);
 
 			if (ec)
 			{
@@ -104,10 +102,5 @@ void Server::Stop()
 	log->Info("Stopping the Server");
 
 	asio::error_code ec;
-
 	acceptor.cancel(ec);
-	acceptor.close(ec);
-
-	endserver.get().store(true);
-	cleanupcv.get().notify_all();
 }
