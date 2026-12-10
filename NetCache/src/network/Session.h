@@ -43,6 +43,7 @@ public:
 	virtual ~Session();
 
 	void Start();
+	void Close();
 
 	std::string_view GetAddr() override final;
 	void Send(std::string message) override final;
@@ -53,11 +54,7 @@ private:
 	asio::awaitable<void> Reader();
 	asio::awaitable<void> Writer();
 
-	void Close();
-
 	asio::experimental::concurrent_channel<void(asio::error_code, std::string)> writechannel;
-
-	std::string clientaddr;
 
 	std::unique_ptr<Framer> framer;
 	std::unique_ptr<Parser> parser;

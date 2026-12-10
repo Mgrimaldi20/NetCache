@@ -15,7 +15,10 @@ Server::Server(
 	: dispatcher(std::move(dispatcher)),
 	log(std::move(log)),
 	signals(pool, NET_SIGINT, NET_SIGTERM),
-	acceptor(pool, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), port))
+	acceptor(pool, asio::ip::tcp::endpoint(asio::ip::tcp::v4(), port)),
+	stopping(false),
+	sessionsmtx(),
+	sessions()
 {
 	RegisterSignals();
 
@@ -57,7 +60,25 @@ asio::awaitable<void> Server::Listener(asio::thread_pool &pool, Session::Disconn
 				continue;
 			}
 
-			std::make_shared<Session>(std::move(socket), dispatcher, log, 64, DscCbFn)->Start();
+			auto DisconnectCb = [&](std::shared_ptr<Session> s)
+			{
+				{
+					std::lock_guard lock(sessionsmtx);
+					sessions.erase(s.get());
+				}
+
+				if (DscCbFn)
+					DscCbFn(std::move(s));
+			};
+
+			auto session = std::make_shared<Session>(std::move(socket), dispatcher, log, 64, DisconnectCb);
+
+			{
+				std::lock_guard lock(sessionsmtx);
+				sessions.emplace(session.get(), session);
+			}
+
+			session->Start();
 		}
 	}
 
@@ -99,8 +120,21 @@ void Server::RegisterSignals()
 
 void Server::Stop()
 {
+	if (stopping.exchange(true))
+		return;
+
 	log->Info("Stopping the Server");
 
 	asio::error_code ec;
 	acceptor.cancel(ec);
+
+	{
+		std::lock_guard lock(sessionsmtx);
+
+		for (auto &[ptr, weak] : sessions)
+		{
+			if (auto session = weak.lock())
+				session->Close();
+		}
+	}
 }

@@ -60,7 +60,7 @@ template<Concepts::ValidUIntType T>
 inline T ByteBuffer::PeekUInt()
 {
 	if (Size() < sizeof(T))
-		throw std::runtime_error("Insufficient data for integer '{}' read", typeid(T).name());
+		throw std::runtime_error("Insufficient data for integer [{}] read", typeid(T).name());
 
 	T value = 0;
 	std::memcpy(&value, buffer.data(), sizeof(value));

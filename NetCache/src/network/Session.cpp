@@ -28,16 +28,12 @@ Session::Session(
 	DscCbFn(std::move(DscCbFn)),
 	closing(false)
 {
-	asio::error_code ec;
-	auto ep = this->socket.remote_endpoint(ec);
-	clientaddr = ec ? "unknown" : ep.address().to_string();
-
-	log->Info("New session started with Client: {}", clientaddr);
+	log->Info("New session started with Client: {}", GetAddr());
 }
 
 Session::~Session()
 {
-	log->Info("Session ended with Client: {}", clientaddr);
+	log->Info("Session ended with Client: {}", GetAddr());
 }
 
 void Session::Start()
@@ -54,9 +50,26 @@ void Session::Start()
 	);
 }
 
+void Session::Close()
+{
+	if (closing.exchange(true))
+		return;
+
+	asio::error_code ec;
+	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
+	socket.cancel(ec);
+
+	writechannel.close();
+
+	if (auto CbFn = std::exchange(DscCbFn, nullptr))
+		CbFn(shared_from_this());
+}
+
 std::string_view Session::GetAddr()
 {
-	return clientaddr;
+	asio::error_code ec;
+	const auto &ep = socket.remote_endpoint(ec);
+	return ec ? "unknown" : ep.address().to_string();
 }
 
 void Session::Send(std::string message)
@@ -101,7 +114,7 @@ asio::awaitable<void> Session::Reader()
 
 			log->Debug(
 				"Received data from Client {}: [{} bytes] :: {}",
-				clientaddr,
+				GetAddr(),
 				n,
 				std::span<char>(data).subspan(0, n)
 			);
@@ -191,7 +204,7 @@ asio::awaitable<void> Session::Writer()
 			log->Debug(
 				"Wrote {} message(s) to Client {}: [{} bytes] :: {}",
 				batch.size(),
-				clientaddr,
+				GetAddr(),
 				totalbytes,
 				batch | std::views::transform([](const std::string &s)
 				{
@@ -208,19 +221,4 @@ asio::awaitable<void> Session::Writer()
 	}
 
 	Close();
-}
-
-void Session::Close()
-{
-	if (closing.exchange(true))
-		return;
-
-	asio::error_code ec;
-	socket.shutdown(asio::ip::tcp::socket::shutdown_both, ec);
-	socket.cancel(ec);
-
-	writechannel.close();
-
-	if (auto CbFn = std::exchange(DscCbFn, nullptr))
-		CbFn(shared_from_this());
 }

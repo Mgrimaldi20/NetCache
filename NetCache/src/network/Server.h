@@ -2,6 +2,9 @@
 #define NETCACHE_NETWORK_SERVER_H
 
 #include <memory>
+#include <unordered_map>
+#include <mutex>
+#include <atomic>
 
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
@@ -45,6 +48,11 @@ private:
 
 	asio::signal_set signals;
 	asio::ip::tcp::acceptor acceptor;
+
+	std::atomic<bool> stopping;
+
+	std::mutex sessionsmtx;
+	std::unordered_map<Session *, std::weak_ptr<Session>> sessions;
 };
 
 #endif
