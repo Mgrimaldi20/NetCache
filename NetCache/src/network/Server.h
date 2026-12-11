@@ -28,7 +28,7 @@ public:
 		std::shared_ptr<ProtocolFactory> protofactory,
 		std::shared_ptr<CmdDispatcher> dispatcher,
 		std::shared_ptr<Log> log,
-		Session::DisconnectCallbackFn DscCbFn = nullptr
+		Session::DisconnectCallbackFn DscCbFn = {}
 	);
 
 	Server(const Server &) = delete;

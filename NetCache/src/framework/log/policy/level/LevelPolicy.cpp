@@ -16,7 +16,7 @@ bool LevelPolicy::Transform(Entry &entry)
 	return false;
 }
 
-std::string &LevelPolicy::GetName()
+std::string_view LevelPolicy::GetName()
 {
 	return policyname;
 }

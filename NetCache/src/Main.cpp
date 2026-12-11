@@ -58,7 +58,7 @@ int main(int argc, char **argv)
 				"NetCacheMainLogDriver",
 				std::vector<std::shared_ptr<Sink>>
 				{
-					std::make_shared<ConsoleSink>(
+					std::make_unique<ConsoleSink>(
 						std::make_unique<BasicTextFormatter>(),
 						std::vector<std::shared_ptr<Policy>>
 						{
@@ -67,7 +67,7 @@ int main(int argc, char **argv)
 							slpolicy
 						}
 					),
-					std::make_shared<FileSink>(
+					std::make_unique<FileSink>(
 						"logs/NetCache.log",
 						std::make_unique<BasicTextFormatter>(),
 						std::vector<std::shared_ptr<Policy>>

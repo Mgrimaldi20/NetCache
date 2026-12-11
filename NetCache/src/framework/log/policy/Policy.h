@@ -2,6 +2,7 @@
 #define NETCACHE_FRAMEWORK_LOG_POLICY_POLICY_H
 
 #include <string>
+#include <string_view>
 
 #include "framework/log/entry/Entry.h"
 
@@ -21,7 +22,7 @@ public:
 	virtual ~Policy() = default;
 
 	virtual bool Transform(Entry &entry) = 0;
-	virtual std::string &GetName() = 0;
+	virtual std::string_view GetName() = 0;
 };
 
 #endif

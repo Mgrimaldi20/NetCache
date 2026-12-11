@@ -20,14 +20,14 @@ class TextSink : public Sink
 {
 public:
 	TextSink(std::vector<std::shared_ptr<Policy>> policies = {})
-		: Sink(policies)
+		: Sink(std::move(policies))
 	{
 	}
 
 	virtual ~TextSink() = default;
 
 	virtual void Flush() = 0;
-	virtual std::string &GetName() = 0;
+	virtual std::string_view GetName() = 0;
 
 	virtual void SetFormatter(std::unique_ptr<TextFormatter> fmtter) = 0;
 

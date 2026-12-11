@@ -32,8 +32,7 @@ public:
 
 	void Submit(Entry &entry);
 
-	std::string &GetName();
-
+	std::string_view GetName();
 	std::vector<Driver::SinkConfig> GetSinkConfig() const;
 
 private:

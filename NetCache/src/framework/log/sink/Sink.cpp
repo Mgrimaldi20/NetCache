@@ -1,7 +1,7 @@
 #include "Sink.h"
 
 Sink::Sink(std::vector<std::shared_ptr<Policy>> policies)
-	: policies(policies)
+	: policies(std::move(policies))
 {
 }
 
@@ -21,7 +21,7 @@ std::vector<std::string> Sink::GetPolicyConfig() const
 	std::vector<std::string> policycfg;
 
 	for (const auto &policy: policies)
-		policycfg.push_back(policy->GetName());
+		policycfg.emplace_back(policy->GetName());
 
 	return policycfg;
 }

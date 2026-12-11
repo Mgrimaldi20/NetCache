@@ -2,6 +2,7 @@
 #define NETCACHE_FRAMEWORK_LOG_SINK_SINK_H
 
 #include <string>
+#include <string_view>
 #include <memory>
 #include <vector>
 
@@ -26,7 +27,7 @@ public:
 	virtual ~Sink() = default;
 
 	virtual void Flush() = 0;
-	virtual std::string &GetName() = 0;
+	virtual std::string_view GetName() = 0;
 
 	void Emit(Entry &entry);
 	std::vector<std::string> GetPolicyConfig() const;

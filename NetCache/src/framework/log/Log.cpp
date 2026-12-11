@@ -5,11 +5,11 @@
 
 Log::Log(std::string logname, std::shared_ptr<Driver> driver)
 	: logname(std::move(logname)),
-	driver(driver)
+	driver(std::move(driver))
 {
-	Info("Attached new driver: {}", driver->GetName());
+	Info("Attached new driver: {}", this->driver->GetName());
 
-	for (const auto &sink : driver->GetSinkConfig())
+	for (const auto &sink : this->driver->GetSinkConfig())
 	{
 		Info("Attached sink: {}", sink.sink);
 

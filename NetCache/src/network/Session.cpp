@@ -60,7 +60,7 @@ void Session::Close()
 
 	writechannel.close();
 
-	if (auto CbFn = std::exchange(DscCbFn, nullptr))
+	if (auto CbFn = std::exchange(DscCbFn, {}))
 		CbFn(shared_from_this());
 }
 

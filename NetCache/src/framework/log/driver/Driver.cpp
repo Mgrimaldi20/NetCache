@@ -2,7 +2,7 @@
 
 Driver::Driver(std::string drivername, std::vector<std::shared_ptr<Sink>> sinks)
 	: drivername(std::move(drivername)),
-	sinks(sinks)
+	sinks(std::move(sinks))
 {
 }
 
@@ -12,7 +12,7 @@ void Driver::Submit(Entry &entry)
 		sink->Emit(entry);
 }
 
-std::string &Driver::GetName()
+std::string_view Driver::GetName()
 {
 	return drivername;
 }

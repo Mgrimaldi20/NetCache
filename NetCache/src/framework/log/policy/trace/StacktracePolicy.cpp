@@ -15,7 +15,7 @@ bool StacktracePolicy::Transform(Entry &entry)
 	return true;
 }
 
-std::string &StacktracePolicy::GetName()
+std::string_view StacktracePolicy::GetName()
 {
 	return policyname;
 }

@@ -6,7 +6,7 @@
 ConsoleSink::ConsoleSink(std::unique_ptr<TextFormatter> formatter, std::vector<std::shared_ptr<Policy>> policies)
 	: sinkname("STDOUT"),
 	formatter(std::move(formatter)),
-	TextSink(policies)
+	TextSink(std::move(policies))
 {
 }
 
@@ -21,7 +21,7 @@ void ConsoleSink::Flush()
 	std::cout.flush();
 }
 
-std::string &ConsoleSink::GetName()
+std::string_view ConsoleSink::GetName()
 {
 	return sinkname;
 }
