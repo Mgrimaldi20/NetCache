@@ -9,6 +9,8 @@
 #include "framework/CmdDispatcher.h"
 #include "framework/log/Log.h"
 
+#include "protocol/ProtocolFactory.h"
+
 #include "Session.h"
 #include "Asio.h"
 
@@ -21,8 +23,9 @@ class Server
 {
 public:
 	Server(
-		asio::thread_pool &pool,
 		asio::ip::port_type port,
+		asio::thread_pool &pool,
+		std::shared_ptr<ProtocolFactory> protofactory,
 		std::shared_ptr<CmdDispatcher> dispatcher,
 		std::shared_ptr<Log> log,
 		Session::DisconnectCallbackFn DscCbFn = nullptr
@@ -37,13 +40,17 @@ public:
 	~Server();
 
 private:
-	asio::awaitable<void> Listener(asio::thread_pool &pool, Session::DisconnectCallbackFn DscCbFn);
+	asio::awaitable<void> Listener(
+		asio::ip::port_type port,
+		asio::thread_pool &pool,
+		std::shared_ptr<ProtocolFactory> protofactory,
+		std::shared_ptr<CmdDispatcher> dispatcher,
+		Session::DisconnectCallbackFn DscCbFn
+	);
 
 	void RegisterSignals();
 	void Stop();
 
-	asio::ip::port_type port;
-	std::shared_ptr<CmdDispatcher> dispatcher;
 	std::shared_ptr<Log> log;
 
 	asio::signal_set signals;

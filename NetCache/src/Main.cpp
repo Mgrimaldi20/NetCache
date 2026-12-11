@@ -24,6 +24,9 @@
 #include "framework/CvarSystem.h"
 
 #include "application/KVStore.h"
+
+#include "application/protocol/ProtocolFactoryImpl.h"
+
 #include "application/cmd/handlers/GetCmd.h"
 #include "application/cmd/handlers/SetCmd.h"
 #include "application/cmd/handlers/DelCmd.h"
@@ -106,10 +109,12 @@ int main(int argc, char **argv)
 			);
 		}
 
+		std::shared_ptr<ProtocolFactory> protofactory = std::make_shared<ProtocolFactoryImpl>(log);
+
 		asio::thread_pool pool(numthreads);
 		log->Info("Created worker thread pool with: {} threads", numthreads);
 
-		Server server(pool, serverport, dispatcher, log);
+		Server server(serverport, pool, protofactory, dispatcher, log);
 
 		log->Info("Started NetCache");
 

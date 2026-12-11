@@ -35,6 +35,8 @@ public:
 	Session(
 		asio::ip::tcp::socket socket,
 		std::shared_ptr<CmdDispatcher> dispatcher,
+		std::unique_ptr<Framer> framer,
+		std::unique_ptr<Parser> parser,
 		std::shared_ptr<Log> log,
 		std::size_t buffercap,
 		DisconnectCallbackFn DscCbFn = nullptr
@@ -56,11 +58,10 @@ private:
 
 	asio::experimental::concurrent_channel<void(asio::error_code, std::string)> writechannel;
 
-	std::unique_ptr<Framer> framer;
-	std::unique_ptr<Parser> parser;
-
 	asio::ip::tcp::socket socket;
 	std::shared_ptr<CmdDispatcher> dispatcher;
+	std::unique_ptr<Framer> framer;
+	std::unique_ptr<Parser> parser;
 	std::shared_ptr<Log> log;
 
 	DisconnectCallbackFn DscCbFn;

@@ -5,12 +5,12 @@ KVStore::KVStore(std::shared_ptr<Log> log)
 	mtx(),
 	log(log)
 {
-	log->Info("Creating KV Store");
+	log->Info("KV Store started");
 }
 
 KVStore::~KVStore()
 {
-	log->Info("Destroying KV Store");
+	log->Info("Shutting down the KV Store");
 }
 
 std::optional<std::string> KVStore::Get(std::string_view key)
@@ -20,10 +20,7 @@ std::optional<std::string> KVStore::Get(std::string_view key)
 	auto it = kvstore.find(key);
 
 	if (it == kvstore.end())
-	{
-		log->Warn("Key: \"{}\" not found in KV Store", key);
 		return std::nullopt;
-	}
 
 	return it->second.value;
 }

@@ -7,23 +7,22 @@
 #include <ranges>
 #include <utility>
 
-#include "protocol/netcache/FramerImpl.h"
-#include "protocol/netcache/ParserImpl.h"
-
 #include "Session.h"
 
 Session::Session(
 	asio::ip::tcp::socket socket,
 	std::shared_ptr<CmdDispatcher> dispatcher,
+	std::unique_ptr<Framer> framer,
+	std::unique_ptr<Parser> parser,
 	std::shared_ptr<Log> log,
 	std::size_t buffercap,
 	DisconnectCallbackFn DscCbFn
 )
 	: writechannel(socket.get_executor(), buffercap),
-	framer(std::make_unique<FramerImpl>(log)),
-	parser(std::make_unique<ParserImpl>(log)),
 	socket(std::move(socket)),
 	dispatcher(std::move(dispatcher)),
+	framer(std::move(framer)),
+	parser(std::move(parser)),
 	log(std::move(log)),
 	DscCbFn(std::move(DscCbFn)),
 	closing(false)
@@ -206,9 +205,12 @@ asio::awaitable<void> Session::Writer()
 				batch.size(),
 				GetAddr(),
 				totalbytes,
-				batch | std::views::transform([](const std::string &s)
+				batch | std::views::transform([](const std::string &msg)
 				{
-					return std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t *>(s.data()), s.size());
+					return std::span<const std::uint8_t>(
+						reinterpret_cast<const std::uint8_t *>(msg.data()),
+						msg.size()
+					);
 				})
 			);
 		}

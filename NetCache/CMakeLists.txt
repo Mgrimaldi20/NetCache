@@ -47,33 +47,6 @@ endif()
 target_sources(NetCache PRIVATE
 	"src/Main.cpp"
 
-	"src/application/KVStore.h"
-	"src/application/KVStore.cpp"
-	"src/application/cmd/Cmd.h"
-	"src/application/cmd/handlers/GetCmd.h"
-	"src/application/cmd/handlers/GetCmd.cpp"
-	"src/application/cmd/handlers/SetCmd.h"
-	"src/application/cmd/handlers/SetCmd.cpp"
-	"src/application/cmd/handlers/DelCmd.h"
-	"src/application/cmd/handlers/DelCmd.cpp"
-
-	"src/network/Asio.h"
-	"src/network/Asio.cpp"
-	"src/network/Server.h"
-	"src/network/Server.cpp"
-	"src/network/Client.h"
-	"src/network/Session.h"
-	"src/network/Session.cpp"
-
-	"src/protocol/Framer.h"
-	"src/protocol/Parser.h"
-	"src/protocol/netcache/FramerImpl.h"
-	"src/protocol/netcache/FramerImpl.cpp"
-	"src/protocol/netcache/ParserImpl.h"
-	"src/protocol/netcache/ParserImpl.cpp"
-	"src/protocol/netcache/Response.h"
-	"src/protocol/netcache/Response.cpp"
-
 	"src/framework/Bitmask.h"
 	"src/framework/Concepts.h"
 	"src/framework/StringHash.h"
@@ -111,7 +84,34 @@ target_sources(NetCache PRIVATE
 	"src/framework/log/policy/trace/StacktracePolicy.cpp"
 	"src/framework/log/policy/trace/SourceLocationPolicy.h"
 	"src/framework/log/policy/trace/SourceLocationPolicy.cpp"
-)
+
+	"src/network/Asio.h"
+	"src/network/Asio.cpp"
+	"src/network/Server.h"
+	"src/network/Server.cpp"
+	"src/network/Client.h"
+	"src/network/Session.h"
+	"src/network/Session.cpp"
+
+	"src/protocol/Framer.h"
+	"src/protocol/Parser.h"
+
+	"src/application/KVStore.h"
+	"src/application/KVStore.cpp"
+	"src/application/cmd/Cmd.h"
+	"src/application/cmd/handlers/GetCmd.h"
+	"src/application/cmd/handlers/GetCmd.cpp"
+	"src/application/cmd/handlers/SetCmd.h"
+	"src/application/cmd/handlers/SetCmd.cpp"
+	"src/application/cmd/handlers/DelCmd.h"
+	"src/application/cmd/handlers/DelCmd.cpp"
+	"src/application/protocol/FramerImpl.h"
+	"src/application/protocol/FramerImpl.cpp"
+	"src/application/protocol/ParserImpl.h"
+	"src/application/protocol/ParserImpl.cpp"
+	"src/application/protocol/Response.h"
+	"src/application/protocol/Response.cpp"
+  "src/protocol/ProtocolFactory.h" "src/application/protocol/ProtocolFactoryImpl.h" "src/application/protocol/ProtocolFactoryImpl.cpp")
 
 message(STATUS "The full source include path is ${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(NetCache PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

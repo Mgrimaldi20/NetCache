@@ -1,4 +1,4 @@
-#include "protocol/netcache/Response.h"
+#include "application/protocol/Response.h"
 
 #include "DelCmd.h"
 
