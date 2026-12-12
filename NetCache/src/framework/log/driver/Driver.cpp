@@ -12,26 +12,7 @@ void Driver::Submit(Entry &entry)
 		sink->Emit(entry);
 }
 
-std::string_view Driver::GetName()
+std::string_view Driver::GetName() const
 {
 	return drivername;
-}
-
-std::vector<Driver::SinkConfig> Driver::GetSinkConfig() const
-{
-	std::vector<Driver::SinkConfig> sinkcfg;
-
-	for (const auto &sink: sinks)
-	{
-		Driver::SinkConfig config;
-
-		config.sink = sink->GetName();
-		
-		for (const auto &p : sink->GetPolicyConfig())
-			config.policies.push_back(p);
-
-		sinkcfg.push_back(config);
-	}
-
-	return sinkcfg;
 }

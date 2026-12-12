@@ -38,7 +38,7 @@ void FileSink::Flush()
 	logfile.flush();
 }
 
-std::string_view FileSink::GetName()
+std::string_view FileSink::GetName() const
 {
 	return sinkname;
 }

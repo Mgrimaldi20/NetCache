@@ -15,7 +15,7 @@ bool SourceLocationPolicy::Transform(Entry &entry)
 	return true;
 }
 
-std::string_view SourceLocationPolicy::GetName()
+std::string_view SourceLocationPolicy::GetName() const
 {
 	return policyname;
 }

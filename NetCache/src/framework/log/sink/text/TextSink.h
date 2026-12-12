@@ -27,7 +27,7 @@ public:
 	virtual ~TextSink() = default;
 
 	virtual void Flush() = 0;
-	virtual std::string_view GetName() = 0;
+	virtual std::string_view GetName() const = 0;
 
 	virtual void SetFormatter(std::unique_ptr<TextFormatter> fmtter) = 0;
 

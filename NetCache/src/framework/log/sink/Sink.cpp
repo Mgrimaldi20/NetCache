@@ -15,13 +15,3 @@ void Sink::Emit(Entry &entry)
 
 	Write(entry);
 }
-
-std::vector<std::string> Sink::GetPolicyConfig() const
-{
-	std::vector<std::string> policycfg;
-
-	for (const auto &policy: policies)
-		policycfg.emplace_back(policy->GetName());
-
-	return policycfg;
-}

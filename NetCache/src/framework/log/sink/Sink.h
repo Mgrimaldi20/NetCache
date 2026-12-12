@@ -5,6 +5,8 @@
 #include <string_view>
 #include <memory>
 #include <vector>
+#include <span>
+#include <ranges>
 
 #include "framework/log/entry/Entry.h"
 #include "framework/log/policy/Policy.h"
@@ -27,10 +29,17 @@ public:
 	virtual ~Sink() = default;
 
 	virtual void Flush() = 0;
-	virtual std::string_view GetName() = 0;
+	virtual std::string_view GetName() const = 0;
 
 	void Emit(Entry &entry);
-	std::vector<std::string> GetPolicyConfig() const;
+
+	auto GetPolicyConfig() const
+	{
+		return policies | std::views::transform([](const auto &policy)
+		{
+			return policy->GetName();
+		});
+	}
 
 protected:
 	virtual void Write(const Entry &entry) = 0;

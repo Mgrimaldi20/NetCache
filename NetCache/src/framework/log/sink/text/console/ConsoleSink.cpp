@@ -21,7 +21,7 @@ void ConsoleSink::Flush()
 	std::cout.flush();
 }
 
-std::string_view ConsoleSink::GetName()
+std::string_view ConsoleSink::GetName() const
 {
 	return sinkname;
 }

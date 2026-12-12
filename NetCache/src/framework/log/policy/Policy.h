@@ -22,7 +22,7 @@ public:
 	virtual ~Policy() = default;
 
 	virtual bool Transform(Entry &entry) = 0;
-	virtual std::string_view GetName() = 0;
+	virtual std::string_view GetName() const = 0;
 };
 
 #endif

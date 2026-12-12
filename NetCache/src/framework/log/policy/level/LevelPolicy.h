@@ -18,7 +18,7 @@ public:
 	virtual ~LevelPolicy() = default;
 
 	bool Transform(Entry &entry) override final;
-	std::string_view GetName() override final;
+	std::string_view GetName() const override final;
 
 private:
 	std::string policyname;

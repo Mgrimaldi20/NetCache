@@ -4,6 +4,9 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <string_view>
+#include <span>
+#include <ranges>
 
 #include "framework/log/sink/Sink.h"
 #include "framework/log/entry/Entry.h"
@@ -21,19 +24,20 @@
 class Driver
 {
 public:
-	struct SinkConfig
-	{
-		std::string sink;
-		std::vector<std::string> policies;
-	};
-
 	Driver(std::string drivername = {}, std::vector<std::shared_ptr<Sink>> sinks = {});
 	~Driver() = default;
 
 	void Submit(Entry &entry);
 
-	std::string_view GetName();
-	std::vector<Driver::SinkConfig> GetSinkConfig() const;
+	std::string_view GetName() const;
+
+	auto GetSinkConfig() const
+	{
+		return sinks | std::views::transform([](const auto &sink) -> const Sink &
+		{
+			return *sink;
+		});
+	}
 
 private:
 	std::string drivername;

@@ -11,9 +11,9 @@ Log::Log(std::string logname, std::shared_ptr<Driver> driver)
 
 	for (const auto &sink : this->driver->GetSinkConfig())
 	{
-		Info("Attached sink: {}", sink.sink);
+		Info("Attached sink: {}", sink.GetName());
 
-		for (const auto &policy : sink.policies)
+		for (const auto &policy : sink.GetPolicyConfig())
 			Info("\t- Attached policy: {}", policy);
 	}
 

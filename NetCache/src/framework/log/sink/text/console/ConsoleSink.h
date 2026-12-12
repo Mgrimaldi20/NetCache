@@ -19,7 +19,7 @@ public:
 	virtual ~ConsoleSink() = default;
 
 	void Flush() override final;
-	std::string_view GetName() override final;
+	std::string_view GetName() const override final;
 
 	void SetFormatter(std::unique_ptr<TextFormatter> fmtter) override final;
 
