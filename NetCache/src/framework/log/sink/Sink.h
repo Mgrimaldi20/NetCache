@@ -35,10 +35,9 @@ public:
 
 	auto GetPolicyConfig() const
 	{
-		return policies | std::views::transform([](const auto &policy)
-		{
-			return policy->GetName();
-		});
+		return policies
+			| std::views::filter([](const auto &sink) { return sink != nullptr; })
+			| std::views::transform([](const auto &policy) { return policy->GetName(); });
 	}
 
 protected:

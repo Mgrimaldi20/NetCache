@@ -33,10 +33,9 @@ public:
 
 	auto GetSinkConfig() const
 	{
-		return sinks | std::views::transform([](const auto &sink) -> const Sink &
-		{
-			return *sink;
-		});
+		return sinks
+			| std::views::filter([](const auto &sink) { return sink != nullptr; })
+			| std::views::transform([](const auto &sink) -> const Sink & { return *sink; });
 	}
 
 private:
