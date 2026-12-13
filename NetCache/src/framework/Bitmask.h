@@ -1,5 +1,5 @@
-#ifndef __NETCACHE_FRAMEWORK_BITMASK_H__
-#define __NETCACHE_FRAMEWORK_BITMASK_H__
+#ifndef NETCACHE_FRAMEWORK_BITMASK_H
+#define NETCACHE_FRAMEWORK_BITMASK_H
 
 #include <type_traits>
 #include <utility>

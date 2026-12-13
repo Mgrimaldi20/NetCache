@@ -12,7 +12,7 @@
 class GetCmd : public Cmd
 {
 public:
-	GetCmd(std::shared_ptr<KVStore> kvstore);
+	GetCmd(Cache &cache);
 	virtual ~GetCmd() = default;
 
 	CmdDispatcher::CmdHandlerRetType operator()(const Parser::PayloadType pl) override final;

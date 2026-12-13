@@ -2,14 +2,14 @@
 
 #include "DelCmd.h"
 
-DelCmd::DelCmd(std::shared_ptr<KVStore> kvstore)
-	: Cmd(std::move(kvstore))
+DelCmd::DelCmd(Cache &cache)
+	: Cmd(cache)
 {
 }
 
 CmdDispatcher::CmdHandlerRetType DelCmd::operator()(const Parser::PayloadType pl)
 {
-	bool res = kvstore->Del(pl[0]);
+	bool res = cache.get().Del(pl[0]);
 
 	if (!res)
 	{

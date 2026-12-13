@@ -13,7 +13,7 @@
 class SetCmd : public Cmd
 {
 public:
-	SetCmd(std::shared_ptr<KVStore> kvstore);
+	SetCmd(Cache &cache);
 	virtual ~SetCmd() = default;
 
 	CmdDispatcher::CmdHandlerRetType operator()(const Parser::PayloadType pl) override final;

@@ -1,12 +1,12 @@
 #ifndef NETCACHE_APPLICATION_CMD_CMD_H
 #define NETCACHE_APPLICATION_CMD_CMD_H
 
-#include <memory>
 #include <utility>
+#include <functional>
 
 #include "framework/CmdDispatcher.h"
 
-#include "application/KVStore.h"
+#include "application/cache/Cache.h"
 
 /*
 * Class: Cmd
@@ -17,8 +17,8 @@
 class Cmd
 {
 public:
-	Cmd(std::shared_ptr<KVStore> kvstore)
-		: kvstore(std::move(kvstore))
+	Cmd(Cache &cache)
+		: cache(cache)
 	{
 	}
 
@@ -27,7 +27,7 @@ public:
 	virtual CmdDispatcher::CmdHandlerRetType operator()(const Parser::PayloadType pl) = 0;
 
 protected:
-	std::shared_ptr<KVStore> kvstore;
+	std::reference_wrapper<Cache> cache;
 };
 
 #endif

@@ -75,8 +75,8 @@ std::string Response::Build() &&
 	message += protoname;
 
 	WriteUInt(message, version);
-	WriteUInt(message, remaininglen);
 	WriteUInt(message, status);
+	WriteUInt(message, remaininglen);
 
 	message += payload;
 

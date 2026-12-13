@@ -2,14 +2,14 @@
 
 #include "GetCmd.h"
 
-GetCmd::GetCmd(std::shared_ptr<KVStore> kvstore)
-	: Cmd(std::move(kvstore))
+GetCmd::GetCmd(Cache &cache)
+	: Cmd(cache)
 {
 }
 
 CmdDispatcher::CmdHandlerRetType GetCmd::operator()(const Parser::PayloadType pl)
 {
-	CmdDispatcher::CmdHandlerRetType ret = kvstore->Get(pl[0]);
+	CmdDispatcher::CmdHandlerRetType ret = cache.get().Get(pl[0]);
 
 	if (!ret)
 	{

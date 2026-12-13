@@ -23,9 +23,9 @@
 #include "framework/CmdDispatcher.h"
 #include "framework/CvarSystem.h"
 
-#include "application/KVStore.h"
-
 #include "application/protocol/ProtocolFactoryImpl.h"
+
+#include "application/cache/Cache.h"
 
 #include "application/cmd/handlers/GetCmd.h"
 #include "application/cmd/handlers/SetCmd.h"
@@ -82,16 +82,6 @@ int main(int argc, char **argv)
 		);
 
 		std::shared_ptr<CvarSystem> cvarsystem = std::make_shared<CvarSystem>("config/config.cfg", log, false);
-		std::shared_ptr<CmdDispatcher> dispatcher = std::make_shared<CmdDispatcher>(log);
-		std::shared_ptr<KVStore> kvstore = std::make_shared<KVStore>(log);
-
-		dispatcher->Register(
-			CmdDispatcher::MakeCmdPair<"\x1", GetCmd>(kvstore),
-			CmdDispatcher::MakeCmdPair<"\x2", SetCmd>(kvstore),
-			CmdDispatcher::MakeCmdPair<"\x3", DelCmd>(kvstore)
-		);
-
-		log->Info("Registered protocol commands in the CmdSystem");
 
 		const unsigned int numthreads = []()
 		{
@@ -108,6 +98,18 @@ int main(int argc, char **argv)
 				NET_DEFAULT_THREADS
 			);
 		}
+
+		std::shared_ptr<CmdDispatcher> dispatcher = std::make_shared<CmdDispatcher>(log);
+
+		std::unique_ptr<Cache> cache = std::make_unique<Cache>(log, numthreads);
+
+		dispatcher->Register(
+			CmdDispatcher::MakeCmdPair<"\x1", GetCmd>(*cache),
+			CmdDispatcher::MakeCmdPair<"\x2", SetCmd>(*cache),
+			CmdDispatcher::MakeCmdPair<"\x3", DelCmd>(*cache)
+		);
+
+		log->Info("Registered protocol commands in the CmdSystem");
 
 		std::shared_ptr<ProtocolFactory> protofactory = std::make_shared<ProtocolFactoryImpl>(log);
 

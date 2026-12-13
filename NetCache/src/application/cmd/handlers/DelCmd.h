@@ -12,7 +12,7 @@
 class DelCmd : public Cmd
 {
 public:
-	DelCmd(std::shared_ptr<KVStore> kvstore);
+	DelCmd(Cache &cache);
 	virtual ~DelCmd() = default;
 
 	CmdDispatcher::CmdHandlerRetType operator()(const Parser::PayloadType pl) override final;
