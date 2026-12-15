@@ -9,22 +9,6 @@ DelCmd::DelCmd(Cache &cache)
 
 CmdDispatcher::CmdHandlerRetType DelCmd::operator()(const Parser::PayloadType pl)
 {
-	bool res = cache.get().Del(pl[0]);
-
-	if (!res)
-	{
-		return Response()
-			.ProtocolName("NC")
-			.Version(1)
-			.RemainingLength(sizeof(Response::StatusCode))
-			.Status(Response::StatusCode::InternalError)
-			.Build();
-	}
-
-	return Response()
-		.ProtocolName("NC")
-		.Version(1)
-		.RemainingLength(sizeof(Response::StatusCode))
-		.Status(Response::StatusCode::Ok)
-		.Build();
+	bool deleted = cache.get().Del(pl[0]);
+	return Response().Status(deleted ? Response::StatusCode::Ok : Response::StatusCode::NotFound).Build();
 }

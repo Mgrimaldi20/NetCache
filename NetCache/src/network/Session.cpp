@@ -122,7 +122,7 @@ asio::awaitable<void> Session::Reader()
 
 			while (auto frame = framer->NextFrame())
 			{
-				Parser::ParsedCmd parsedcmd = parser->Parse(*frame);
+				std::optional<Parser::ParsedCmd> parsedcmd = parser->Parse(*frame);
 				std::optional<std::string> res = dispatcher->Dispatch(parsedcmd);
 
 				if (res)

@@ -5,7 +5,9 @@ A networked TCP based cache/key-value store that is:
 * Highly scalable
 
 NetCache makes use of Overlapped I/O and IOCP on Windows, and io_uring on Linux, to achieve high performance
-and scalability.
+and scalability. NetCache also makes use of multiple threads, and C++ coroutines for its parallelism.
+
+Every request and response will carry the protocol fixed header.
 
 ---
 ---

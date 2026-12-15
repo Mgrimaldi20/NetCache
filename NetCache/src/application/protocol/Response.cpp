@@ -1,5 +1,14 @@
 #include "Response.h"
 
+Response::Response()
+	: protoname("NC"),
+	version(NETCACHE_VERSION),
+	remaininglen(0),
+	status(Response::StatusCode::Ok),
+	payload()
+{
+}
+
 Response &Response::ProtocolName(std::string pname) &
 {
 	this->protoname = std::move(pname);
@@ -62,21 +71,24 @@ Response &&Response::Payload(std::string pl) &&
 
 std::string Response::Build() &&
 {
-	std::size_t msglen =
-		protoname.length() +
+	const std::uint32_t payloadlen = static_cast<std::uint32_t>(payload.size());
+	remaininglen = sizeof(status) + payloadlen;
+
+	const std::size_t msglen =
+		protoname.size() +
 		sizeof(version) +
 		sizeof(remaininglen) +
 		sizeof(status) +
-		payload.length();
+		payloadlen;
 
 	std::string message;
 	message.reserve(msglen);
 
 	message += protoname;
 
-	WriteUInt(message, version);
-	WriteUInt(message, status);
+	WriteUInt(message, version);	
 	WriteUInt(message, remaininglen);
+	WriteUInt(message, status);
 
 	message += payload;
 

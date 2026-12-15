@@ -1,6 +1,11 @@
 #ifndef NETCACHE_APPLICATION_CMD_CMD_H
 #define NETCACHE_APPLICATION_CMD_CMD_H
 
+#ifndef NETCACHE_VERSION
+#define NETCACHE_VERSION 1
+#warning "NetCahce version not defined"
+#endif
+
 #include <utility>
 #include <functional>
 

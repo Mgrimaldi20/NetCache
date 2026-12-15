@@ -14,12 +14,15 @@ ParserImpl::~ParserImpl()
 	log->Info("Closing Parser for Client");
 }
 
-Parser::ParsedCmd ParserImpl::Parse(std::string_view frame)
+std::optional<Parser::ParsedCmd> ParserImpl::Parse(std::string_view frame)
 {
 	if (frame.size() < NC_HEADER_SIZE + NC_COMMAND_SIZE)
-		throw std::runtime_error("Current frame does not contain a command");
+	{
+		log->Error("Current frame does not contain a command");
+		return std::nullopt;
+	}
 
-	std::string_view cmd = frame.substr(NC_HEADER_SIZE, 1);
+	std::string_view cmd = frame.substr(NC_HEADER_SIZE, NC_COMMAND_SIZE);
 	std::string_view args = frame.substr(NC_HEADER_SIZE + NC_COMMAND_SIZE);
 
 	std::size_t bytesread = 0;

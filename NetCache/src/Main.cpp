@@ -23,6 +23,7 @@
 #include "framework/CmdDispatcher.h"
 #include "framework/CvarSystem.h"
 
+#include "application/protocol/Response.h"
 #include "application/protocol/ProtocolFactoryImpl.h"
 
 #include "application/cache/Cache.h"
@@ -81,7 +82,7 @@ int main(int argc, char **argv)
 			)
 		);
 
-		std::shared_ptr<CvarSystem> cvarsystem = std::make_shared<CvarSystem>("config/config.cfg", log, false);
+		std::unique_ptr<CvarSystem> cvarsystem = std::make_unique<CvarSystem>("config/config.cfg", log, false);
 
 		const unsigned int numthreads = []()
 		{
@@ -99,7 +100,12 @@ int main(int argc, char **argv)
 			);
 		}
 
-		std::shared_ptr<CmdDispatcher> dispatcher = std::make_shared<CmdDispatcher>(log);
+		std::unique_ptr<CmdDispatcher> dispatcher = std::make_unique<CmdDispatcher>(
+			log,
+			[] { return Response().Status(Response::StatusCode::InvalidCommand).Build(); },
+			[] { return Response().Status(Response::StatusCode::InvalidRequest).Build(); },
+			[] { return Response().Status(Response::StatusCode::InternalError).Build(); }
+		);
 
 		std::unique_ptr<Cache> cache = std::make_unique<Cache>(log, numthreads);
 
@@ -111,12 +117,12 @@ int main(int argc, char **argv)
 
 		log->Info("Registered protocol commands in the CmdSystem");
 
-		std::shared_ptr<ProtocolFactory> protofactory = std::make_shared<ProtocolFactoryImpl>(log);
+		std::unique_ptr<ProtocolFactory> protofactory = std::make_unique<ProtocolFactoryImpl>(log);
 
 		asio::thread_pool pool(numthreads);
 		log->Info("Created worker thread pool with: {} threads", numthreads);
 
-		Server server(serverport, pool, protofactory, dispatcher, log);
+		Server server(serverport, pool, std::move(protofactory), std::move(dispatcher), log);
 
 		log->Info("Started NetCache");
 

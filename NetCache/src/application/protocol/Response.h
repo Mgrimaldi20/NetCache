@@ -33,7 +33,7 @@ public:
 		InternalError = 0x04
 	};
 
-	Response() = default;
+	Response();
 	~Response() = default;
 
 	Response &ProtocolName(std::string pname) &;

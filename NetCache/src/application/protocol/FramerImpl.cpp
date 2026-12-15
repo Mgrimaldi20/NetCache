@@ -135,8 +135,8 @@ std::size_t FramerImpl::GetFrameSize(std::string_view data)
 	}
 
 	std::uint8_t version = static_cast<std::uint8_t>(data[2]);
-	if (version != NC_VERSION)
-		throw std::runtime_error(std::format("Invalid version, expected: {}, got: {}", NC_VERSION, version));
+	if (version != NETCACHE_VERSION)
+		throw std::runtime_error(std::format("Invalid version, expected: {}, got: {}", NETCACHE_VERSION, version));
 
 	constexpr size_t START_REMAINING_LEN_OFFSET = 3;
 	std::uint32_t remaininglen = ReadUInt32(data.substr(START_REMAINING_LEN_OFFSET));

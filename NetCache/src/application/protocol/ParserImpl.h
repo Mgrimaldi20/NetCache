@@ -19,7 +19,7 @@ public:
 	ParserImpl(std::shared_ptr<Log> log);
 	virtual ~ParserImpl();
 
-	Parser::ParsedCmd Parse(std::string_view frame) override final;
+	std::optional<Parser::ParsedCmd> Parse(std::string_view frame) override final;
 
 private:
 	static constexpr std::size_t NC_HEADER_SIZE = 7;

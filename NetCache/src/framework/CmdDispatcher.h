@@ -34,8 +34,15 @@ class CmdDispatcher
 public:
 	using CmdHandlerRetType = std::optional<std::string>;
 	using CmdHandlerFn = std::move_only_function<CmdHandlerRetType(const Parser::PayloadType)>;
+	using ErrHandlerFn = std::move_only_function<CmdHandlerRetType()>;
 
-	CmdDispatcher(std::shared_ptr<Log> log);
+	CmdDispatcher(
+		std::shared_ptr<Log> log,
+		CmdDispatcher::ErrHandlerFn InvalidCmdHandler = {},
+		CmdDispatcher::ErrHandlerFn InvalidReqHandler = {},
+		CmdDispatcher::ErrHandlerFn InternalErrHandler = {}
+	);
+
 	~CmdDispatcher();
 
 	CmdDispatcher &Register(std::string cmdid, CmdDispatcher::CmdHandlerFn HandlerFn);
@@ -47,7 +54,7 @@ public:
 	template<Concepts::ValidPairRange<std::string, CmdDispatcher::CmdHandlerFn> Range>
 	CmdDispatcher &Register(Range &&elems);
 
-	CmdDispatcher::CmdHandlerRetType Dispatch(const Parser::ParsedCmd parsedcmd);
+	CmdDispatcher::CmdHandlerRetType Dispatch(const std::optional<Parser::ParsedCmd> &parsedcmd);
 
 	template<
 		Concepts::CTS CmdId,
@@ -61,6 +68,10 @@ private:
 	std::unordered_map<std::string, CmdDispatcher::CmdHandlerFn, StringHash, std::equal_to<>> handlers;
 
 	std::shared_ptr<Log> log;
+
+	CmdDispatcher::ErrHandlerFn InvalidCmdHandler;
+	CmdDispatcher::ErrHandlerFn InvalidReqHandler;
+	CmdDispatcher::ErrHandlerFn InternalErrHandler;
 };
 
 template<typename ...Pairs>

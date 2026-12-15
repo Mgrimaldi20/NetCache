@@ -3,6 +3,7 @@
 
 #include <string_view>
 #include <span>
+#include <optional>
 
 /*
 * Class: Parser
@@ -24,7 +25,7 @@ public:
 	Parser() = default;
 	virtual ~Parser() = default;
 
-	virtual Parser::ParsedCmd Parse(std::string_view frame) = 0;
+	virtual std::optional<Parser::ParsedCmd> Parse(std::string_view frame) = 0;
 };
 
 #endif

@@ -73,7 +73,7 @@ asio::awaitable<void> Server::Listener(
 				continue;
 			}
 
-			auto DisconnectCb = [&](std::shared_ptr<Session> s)
+			auto DisconnectCb = [this, DscCbFn](std::shared_ptr<Session> s)
 			{
 				{
 					std::lock_guard lock(sessionsmtx);

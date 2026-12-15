@@ -1,8 +1,18 @@
+#include <exception>
+
 #include "CmdDispatcher.h"
 
-CmdDispatcher::CmdDispatcher(std::shared_ptr<Log> log)
+CmdDispatcher::CmdDispatcher(
+	std::shared_ptr<Log> log,
+	CmdDispatcher::ErrHandlerFn InvalidCmdHandler,
+	CmdDispatcher::ErrHandlerFn InvalidReqHandler,
+	CmdDispatcher::ErrHandlerFn InternalErrHandler
+)
 	: handlers(),
-	log(std::move(log))
+	log(std::move(log)),
+	InvalidCmdHandler(std::move(InvalidCmdHandler)),
+	InvalidReqHandler(std::move(InvalidReqHandler)),
+	InternalErrHandler(std::move(InternalErrHandler))
 {
 	this->log->Info("Command Dispatcher started");
 }
@@ -27,16 +37,28 @@ CmdDispatcher &CmdDispatcher::Register(std::string cmdid, CmdDispatcher::CmdHand
 	return *this;
 }
 
-CmdDispatcher::CmdHandlerRetType CmdDispatcher::Dispatch(const Parser::ParsedCmd parsedcmd)
+CmdDispatcher::CmdHandlerRetType CmdDispatcher::Dispatch(const std::optional<Parser::ParsedCmd> &parsedcmd)
 {
-	auto handler = handlers.find(parsedcmd.cmdid);
+	if (!parsedcmd)
+		return InvalidReqHandler ? InvalidReqHandler() : std::nullopt;
+
+	auto handler = handlers.find(parsedcmd->cmdid);
 
 	if (handler == handlers.end())
 	{
-		const auto id = std::span<const char>(parsedcmd.cmdid);
+		const auto id = std::span<const char>(parsedcmd->cmdid);
 		log->Warn("Command: \"{}\" does not exist... Cannot execute", id);
-		return std::nullopt;
+		return InvalidCmdHandler ? InvalidCmdHandler() : std::nullopt;
 	}
 
-	return handler->second(parsedcmd.args);
+	try
+	{
+		return handler->second(parsedcmd->args);
+	}
+
+	catch (const std::exception &e)
+	{
+		log->Error("Command dispatcher threw exception during dispatch: {}", e.what());
+		return InternalErrHandler ? InternalErrHandler() : std::nullopt;
+	}
 }
