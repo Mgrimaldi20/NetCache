@@ -26,24 +26,40 @@ std::optional<Parser::ParsedCmd> ParserImpl::Parse(std::string_view frame)
 	std::string_view args = frame.substr(NC_HEADER_SIZE + NC_COMMAND_SIZE);
 
 	std::size_t bytesread = 0;
+	std::size_t idx = 0;
 
-	unsigned int idx = 0;
 	while (bytesread < args.size())
 	{
-		std::uint32_t len = ReadUInt32(args);
-		bytesread += 4;
+		if (idx >= exargs.size())
+		{
+			log->Warn("Frame exceeded maximum argument count: {}", exargs.size());
+			return std::nullopt;
+		}
 
-		std::string_view prop = args.substr(bytesread, len);
-		bytesread += prop.length();
+		std::string_view remaining = args.substr(bytesread);
+		if (remaining.size() < NC_FIELD_SIZE)
+		{
+			log->Warn("Truncated arg length field in frame: Detected size: {}", remaining.size());
+			return std::nullopt;
+		}
 
-		exargs[idx] = prop;
-		idx++;
+		std::uint32_t len = ReadUInt32(remaining);
+		bytesread += NC_FIELD_SIZE;
+
+		if (len > args.size() - bytesread)
+		{
+			log->Warn("Argument length: {} exceeds remaining frame bytes: {}", len, args.size() - bytesread);
+			return std::nullopt;
+		}
+
+		exargs[idx++] = args.substr(bytesread, len);
+		bytesread += len;
 	}
 
 	return ParsedCmd
 	{
 		.cmdid = cmd,
-		.args = exargs
+		.args = std::span<const std::string_view>(exargs.data(), idx)
 	};
 }
 
