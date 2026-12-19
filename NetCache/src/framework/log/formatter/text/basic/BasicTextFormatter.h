@@ -1,10 +1,10 @@
 #ifndef NETCACHE_FRAMEWORK_LOG_FORMATTER_TEXT_BASIC_BASICTEXTFORMATTER_H
 #define NETCACHE_FRAMEWORK_LOG_FORMATTER_TEXT_BASIC_BASICTEXTFORMATTER_H
 
-#include "framework/log/sink/text/TextSink.h"
+#include "framework/log/formatter/text/TextFormatter.h"
 
 /*
-* Class: TextFormatter
+* Class: BasicTextFormatter
 * A basic text formatter to turn an entry into a basic line format.
 * Full file information will only be printed on debug builds for debug level logging.
 *

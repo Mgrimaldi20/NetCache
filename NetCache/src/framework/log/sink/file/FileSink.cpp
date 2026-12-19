@@ -10,7 +10,7 @@ FileSink::FileSink(
 )
 	: sinkname(fullpath.filename().string()),
 	formatter(std::move(formatter)),
-	TextSink(std::move(policies))
+	Sink(std::move(policies))
 {
 	if (fullpath.empty())
 		throw std::runtime_error("The full path provided to the Logger is empty");
@@ -41,9 +41,4 @@ void FileSink::Flush()
 std::string_view FileSink::GetName() const
 {
 	return sinkname;
-}
-
-void FileSink::SetFormatter(std::unique_ptr<TextFormatter> fmtter)
-{
-	formatter = std::move(fmtter);
 }

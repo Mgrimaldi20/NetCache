@@ -1,10 +1,11 @@
-#ifndef NETCACHE_FRAMEWORK_LOG_SINK_TEXT_FILE_FILESINK_H
-#define NETCACHE_FRAMEWORK_LOG_SINK_TEXT_FILE_FILESINK_H
+#ifndef NETCACHE_FRAMEWORK_LOG_SINK_FILE_FILESINK_H
+#define NETCACHE_FRAMEWORK_LOG_SINK_FILE_FILESINK_H
 
 #include <filesystem>
 #include <fstream>
 
-#include "framework/log/sink/text/TextSink.h"
+#include "framework/log/formatter/text/TextFormatter.h"
+#include "framework/log/sink/Sink.h"
 
 /*
 * Class: FileSink
@@ -16,7 +17,7 @@
 *	GetName: Gets the name of the file Sink, will be the name of the file
 *	SetFormatter: Sets the internal formatter to a newly defined one
 */
-class FileSink : public TextSink
+class FileSink : public Sink
 {
 public:
 	FileSink(
@@ -29,8 +30,6 @@ public:
 
 	void Flush() override final;
 	std::string_view GetName() const override final;
-
-	void SetFormatter(std::unique_ptr<TextFormatter> fmtter) override final;
 
 protected:
 	void Write(const Entry &entry) override final;

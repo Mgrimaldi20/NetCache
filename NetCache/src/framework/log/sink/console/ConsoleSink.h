@@ -1,7 +1,8 @@
-#ifndef NETCACHE_FRAMEWORK_LOG_SINK_TEXT_CONSOLE_CONSOLESINK_H
-#define NETCACHE_FRAMEWORK_LOG_SINK_TEXT_CONSOLE_CONSOLESINK_H
+#ifndef NETCACHE_FRAMEWORK_LOG_SINK_CONSOLE_CONSOLESINK_H
+#define NETCACHE_FRAMEWORK_LOG_SINK_CONSOLE_CONSOLESINK_H
 
-#include "framework/log/sink/text/TextSink.h"
+#include "framework/log/formatter/text/TextFormatter.h"
+#include "framework/log/sink/Sink.h"
 
 /*
 * Class: ConsoleSink
@@ -12,7 +13,7 @@
 *	GetName: Gets the name of the stdout Sink
 *	SetFormatter: Sets the internal formatter to a newly defined one
 */
-class ConsoleSink : public TextSink
+class ConsoleSink : public Sink
 {
 public:
 	ConsoleSink(std::unique_ptr<TextFormatter> formatter = {}, std::vector<std::shared_ptr<Policy>> policies = {});
@@ -20,8 +21,6 @@ public:
 
 	void Flush() override final;
 	std::string_view GetName() const override final;
-
-	void SetFormatter(std::unique_ptr<TextFormatter> fmtter) override final;
 
 protected:
 	void Write(const Entry &entry) override final;
