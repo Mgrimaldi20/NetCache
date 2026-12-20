@@ -25,42 +25,7 @@ Log::~Log()
 	Info("Shutting down the Logger: {}", logname);
 }
 
-EntryBuilder Log::Debug(std::string msg, std::source_location loc)
+EntryBuilder Log::MakeEntry(Entry::Level level, std::string msg, std::source_location loc)
 {
-	return EntryBuilder(driver, loc)
-		.Name(logname)
-		.Level(Entry::Level::Debug)
-		.Message(std::move(msg));
-}
-
-EntryBuilder Log::Info(std::string msg, std::source_location loc)
-{
-	return EntryBuilder(driver, loc)
-		.Name(logname)
-		.Level(Entry::Level::Info)
-		.Message(std::move(msg));
-}
-
-EntryBuilder Log::Warn(std::string msg, std::source_location loc)
-{
-	return EntryBuilder(driver, loc)
-		.Name(logname)
-		.Level(Entry::Level::Warn)
-		.Message(std::move(msg));
-}
-
-EntryBuilder Log::Error(std::string msg, std::source_location loc)
-{
-	return EntryBuilder(driver, loc)
-		.Name(logname)
-		.Level(Entry::Level::Error)
-		.Message(std::move(msg));
-}
-
-EntryBuilder Log::Fatal(std::string msg, std::source_location loc)
-{
-	return EntryBuilder(driver, loc)
-		.Name(logname)
-		.Level(Entry::Level::Fatal)
-		.Message(std::move(msg));
+	return EntryBuilder(driver, logname, level, std::move(msg), loc);
 }

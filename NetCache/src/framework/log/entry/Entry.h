@@ -32,11 +32,11 @@ struct Entry
 
 	std::string_view GetLevelStr(Entry::Level entrylevel) const;
 
-	std::chrono::system_clock::time_point timestamp;
 	std::string_view logname;
 	Entry::Level level;
 	std::string message;
 	std::optional<std::source_location> location;
+	std::chrono::system_clock::time_point timestamp;
 	std::optional<std::stacktrace> stacktrace;
 };
 

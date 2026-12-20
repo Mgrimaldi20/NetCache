@@ -7,8 +7,25 @@ EntryBuilder::EntryBuilder(
 )
 	: driver(driver)
 {
-	location = srcloc;
 	timestamp = time;
+	location = srcloc;
+}
+
+EntryBuilder::EntryBuilder(
+	std::weak_ptr<Driver> driver,
+	std::string_view name,
+	Entry::Level lvl,
+	std::string msg,
+	std::source_location srcloc,
+	std::chrono::system_clock::time_point time
+)
+	: driver(driver)
+{
+	logname = name;
+	level = lvl;
+	message = msg;
+	timestamp = time;
+	location = srcloc;
 }
 
 EntryBuilder::EntryBuilder(EntryBuilder &&other) noexcept
@@ -36,15 +53,15 @@ EntryBuilder &&EntryBuilder::Name(std::string_view name) &&
 	return std::move(*this);
 }
 
-EntryBuilder &EntryBuilder::Level(Entry::Level entrylevel) &
+EntryBuilder &EntryBuilder::Level(Entry::Level lvl) &
 {
-	level = entrylevel;
+	level = lvl;
 	return *this;
 }
 
-EntryBuilder &&EntryBuilder::Level(Entry::Level entrylevel) &&
+EntryBuilder &&EntryBuilder::Level(Entry::Level lvl) &&
 {
-	level = entrylevel;
+	level = lvl;
 	return std::move(*this);
 }
 

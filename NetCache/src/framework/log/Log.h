@@ -9,7 +9,6 @@
 #include <type_traits>
 #include <utility>
 
-#include "entry/Entry.h"
 #include "entry/EntryBuilder.h"
 
 #include "driver/Driver.h"
@@ -45,12 +44,6 @@ public:
 	Log(std::string logname, std::shared_ptr<Driver> driver = {});
 	~Log();
 
-	EntryBuilder Debug(std::string msg, std::source_location loc = std::source_location::current());
-	EntryBuilder Info(std::string msg, std::source_location loc = std::source_location::current());
-	EntryBuilder Warn(std::string msg, std::source_location loc = std::source_location::current());
-	EntryBuilder Error(std::string msg, std::source_location loc = std::source_location::current());
-	EntryBuilder Fatal(std::string msg, std::source_location loc = std::source_location::current());
-
 	template<typename ...Args>
 	EntryBuilder Debug(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args);
 
@@ -67,6 +60,12 @@ public:
 	EntryBuilder Fatal(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args);
 
 private:
+	EntryBuilder MakeEntry(
+		Entry::Level level,
+		std::string msg,
+		std::source_location loc = std::source_location::current()
+	);
+
 	std::string logname;
 	std::shared_ptr<Driver> driver;
 };
@@ -74,31 +73,31 @@ private:
 template<typename ...Args>
 inline EntryBuilder Log::Debug(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args)
 {
-	return Debug(std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
+	return MakeEntry(Entry::Level::Debug, std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
 }
 
 template<typename ...Args>
 inline EntryBuilder Log::Info(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args)
 {
-	return Info(std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
+	return MakeEntry(Entry::Level::Info, std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
 }
 
 template<typename ...Args>
 inline EntryBuilder Log::Warn(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args)
 {
-	return Warn(std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
+	return MakeEntry(Entry::Level::Warn, std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
 }
 
 template<typename ...Args>
 inline EntryBuilder Log::Error(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args)
 {
-	return Error(std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
+	return MakeEntry(Entry::Level::Error, std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
 }
 
 template<typename ...Args>
 inline EntryBuilder Log::Fatal(Log::FormatContext<std::type_identity_t<Args>...> fmt, Args && ...args)
 {
-	return Fatal(std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
+	return MakeEntry(Entry::Level::Fatal, std::format(fmt.fmt, std::forward<Args>(args)...), fmt.loc);
 }
 
 #endif

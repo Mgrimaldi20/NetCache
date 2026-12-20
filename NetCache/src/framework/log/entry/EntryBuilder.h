@@ -26,6 +26,15 @@ public:
 		std::chrono::system_clock::time_point time = std::chrono::system_clock::now()
 	);
 
+	EntryBuilder(
+		std::weak_ptr<Driver> driver,
+		std::string_view name,
+		Entry::Level lvl,
+		std::string msg,
+		std::source_location srcloc = std::source_location::current(),
+		std::chrono::system_clock::time_point time = std::chrono::system_clock::now()
+	);
+
 	EntryBuilder(const EntryBuilder &) = delete;
 	EntryBuilder &operator=(const EntryBuilder &) = delete;
 
@@ -37,8 +46,8 @@ public:
 	EntryBuilder &Name(std::string_view name) &;
 	EntryBuilder &&Name(std::string_view name) &&;
 
-	EntryBuilder &Level(Entry::Level entrylevel) &;
-	EntryBuilder &&Level(Entry::Level entrylevel) &&;
+	EntryBuilder &Level(Entry::Level lvl) &;
+	EntryBuilder &&Level(Entry::Level lvl) &&;
 
 	EntryBuilder &Message(std::string msg) &;
 	EntryBuilder &&Message(std::string msg) &&;

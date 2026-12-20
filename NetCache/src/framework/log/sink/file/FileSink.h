@@ -12,10 +12,8 @@
 * An implementation of the Sink interface to write a log entry to the file specified by the path.
 * The Sink will create the file and directory/s if they do not exist.
 * 
-*	Write: Writes a formatted log entry to the file opened
 *	Flush: Immediately writes to the file instead of buffering
 *	GetName: Gets the name of the file Sink, will be the name of the file
-*	SetFormatter: Sets the internal formatter to a newly defined one
 */
 class FileSink : public Sink
 {

@@ -8,10 +8,8 @@
 * Class: ConsoleSink
 * An implementation of the Sink interface to write a log entry to stdout.
 * 
-*	Write: Writes a formatted log entry to the console
 *	Flush: Immediately writes to the console instead of buffering
 *	GetName: Gets the name of the stdout Sink
-*	SetFormatter: Sets the internal formatter to a newly defined one
 */
 class ConsoleSink : public Sink
 {
