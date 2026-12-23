@@ -59,22 +59,16 @@ int main(int argc, char **argv)
 				"NetCacheMainLogDriver",
 				std::make_unique<ConsoleSink>(
 					std::make_unique<BasicTextFormatter>(),
-					std::vector<std::shared_ptr<Policy>>
-					{
-						levelpolicy,
-						stracepolicy,
-						slpolicy
-					}
+					levelpolicy,
+					stracepolicy,
+					slpolicy
 				),
 				std::make_unique<FileSink>(
 					"logs/NetCache.log",
 					std::make_unique<BasicTextFormatter>(),
-					std::vector<std::shared_ptr<Policy>>
-					{
-						levelpolicy,
-						stracepolicy,
-						slpolicy
-					}
+					levelpolicy,
+					stracepolicy,
+					slpolicy
 				)
 			)
 		);
