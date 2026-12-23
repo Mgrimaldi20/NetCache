@@ -127,25 +127,22 @@ namespace Concepts
 	concept ValidUIntUnderlyingType = std::is_enum_v<T> && ValidUIntType<std::underlying_type_t<T>>;
 
 	/*
-	* Compile Time String, used for passing in a const char string literal as a template argument
+	* Ensures that a type passed in is derived from a base type
 	* 
-	* N: The size of the string including the null terminator, automatically calculated
+	* T: The type to check
+	* Base: The base type to check against
 	*/
-	template<std::size_t N>
-	struct CTS
-	{
-		constexpr CTS(const char(&str)[N])
-		{
-			std::copy_n(str, N, data);
-		}
+	template<typename T, typename Base>
+	concept DerivedFrom = std::derived_from<T, Base>;
 
-		constexpr operator std::string_view() const
-		{
-			return { data, N - 1 };
-		}
-
-		char data[N]{};
-	};
+	/*
+	* Ensures that a collection of types passed in a container is derived from the base tpye
+	* 
+	* Base: The base type to check against
+	* Ts: The collection of types to check
+	*/
+	template<typename Base, typename ...Ts>
+	concept AllDerivedFrom = (sizeof...(Ts) > 0) && (DerivedFrom<Ts, Base> && ...);
 }
 
 #endif

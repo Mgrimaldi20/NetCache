@@ -33,7 +33,7 @@ class CmdDispatcher
 {
 public:
 	using CmdHandlerRetType = std::optional<std::string>;
-	using CmdHandlerFn = std::move_only_function<CmdHandlerRetType(const Parser::PayloadType)>;
+	using CmdHandlerFn = std::move_only_function<CmdHandlerRetType(const Parser::PayloadType &)>;
 	using ErrHandlerFn = std::move_only_function<CmdHandlerRetType()>;
 
 	CmdDispatcher(
@@ -55,14 +55,6 @@ public:
 	CmdDispatcher &Register(Range &&elems);
 
 	CmdDispatcher::CmdHandlerRetType Dispatch(const std::optional<Parser::ParsedCmd> &parsedcmd);
-
-	template<
-		Concepts::CTS CmdId,
-		Concepts::ValidCallable<CmdDispatcher::CmdHandlerRetType, const Parser::PayloadType> CmdTy,
-		typename ...Args
-	>
-		requires std::constructible_from<CmdTy, Args...>
-	static std::pair<std::string, CmdDispatcher::CmdHandlerFn> MakeCmdPair(Args && ...args);
 
 private:
 	std::unordered_map<std::string, CmdDispatcher::CmdHandlerFn, StringHash, std::equal_to<>> handlers;
@@ -89,21 +81,6 @@ inline CmdDispatcher &CmdDispatcher::Register(Range &&elems)
 		Register(std::get<0>(std::forward<decltype(elem)>(elem)), std::get<1>(std::forward<decltype(elem)>(elem)));
 
 	return *this;
-}
-
-template<
-	Concepts::CTS CmdId,
-	Concepts::ValidCallable<CmdDispatcher::CmdHandlerRetType, const Parser::PayloadType> CmdTy,
-	typename ...Args
->
-	requires std::constructible_from<CmdTy, Args...>
-inline std::pair<std::string, CmdDispatcher::CmdHandlerFn> CmdDispatcher::MakeCmdPair(Args && ...args)
-{
-	return
-	{
-		std::string(CmdId),
-		CmdDispatcher::CmdHandlerFn(std::in_place_type<CmdTy>, std::forward<Args>(args)...)
-	};
 }
 
 #endif

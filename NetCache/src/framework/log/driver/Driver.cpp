@@ -1,6 +1,6 @@
 #include "Driver.h"
 
-Driver::Driver(std::string drivername, std::vector<std::shared_ptr<Sink>> sinks)
+Driver::Driver(std::string drivername, std::vector<std::unique_ptr<Sink>> sinks)
 	: drivername(std::move(drivername)),
 	sinks(std::move(sinks))
 {

@@ -55,30 +55,27 @@ int main(int argc, char **argv)
 
 		std::shared_ptr<Log> log = std::make_shared<Log>(
 			"NetCache",
-			std::make_unique<Driver>(
+			std::make_shared<Driver>(
 				"NetCacheMainLogDriver",
-				std::vector<std::shared_ptr<Sink>>
-				{
-					std::make_unique<ConsoleSink>(
-						std::make_unique<BasicTextFormatter>(),
-						std::vector<std::shared_ptr<Policy>>
-						{
-							levelpolicy,
-							stracepolicy,
-							slpolicy
-						}
-					),
-					std::make_unique<FileSink>(
-						"logs/NetCache.log",
-						std::make_unique<BasicTextFormatter>(),
-						std::vector<std::shared_ptr<Policy>>
-						{
-							levelpolicy,
-							stracepolicy,
-							slpolicy
-						}
-					)
-				}
+				std::make_unique<ConsoleSink>(
+					std::make_unique<BasicTextFormatter>(),
+					std::vector<std::shared_ptr<Policy>>
+					{
+						levelpolicy,
+						stracepolicy,
+						slpolicy
+					}
+				),
+				std::make_unique<FileSink>(
+					"logs/NetCache.log",
+					std::make_unique<BasicTextFormatter>(),
+					std::vector<std::shared_ptr<Policy>>
+					{
+						levelpolicy,
+						stracepolicy,
+						slpolicy
+					}
+				)
 			)
 		);
 
@@ -110,9 +107,9 @@ int main(int argc, char **argv)
 		std::unique_ptr<Cache> cache = std::make_unique<Cache>(log, numthreads);
 
 		dispatcher->Register(
-			CmdDispatcher::MakeCmdPair<"\x1", GetCmd>(*cache),
-			CmdDispatcher::MakeCmdPair<"\x2", SetCmd>(*cache),
-			CmdDispatcher::MakeCmdPair<"\x3", DelCmd>(*cache)
+			std::pair{ "\x1", GetCmd(*cache) },
+			std::pair{ "\x2", SetCmd(*cache) },
+			std::pair{ "\x3", DelCmd(*cache) }
 		);
 
 		log->Info("Registered protocol commands in the CmdSystem");

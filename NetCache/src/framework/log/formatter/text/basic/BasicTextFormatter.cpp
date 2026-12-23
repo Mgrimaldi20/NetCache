@@ -1,10 +1,30 @@
 #include <chrono>
 #include <format>
-#include <sstream>
+#include <iterator>
 #include <source_location>
 #include <stacktrace>
+#include <string_view>
+#include <cstdint>
+#include <filesystem>
 
 #include "BasicTextFormatter.h"
+
+namespace
+{
+	constexpr std::string NormalizeFileName(std::filesystem::path path)
+	{
+		if (path.empty())
+			return {};
+
+		std::filesystem::path root(PROJECT_SOURCE_DIR);
+
+		auto rel = path.lexically_relative(root);
+		if (!rel.empty() && rel.native()[0] != '.')
+			return rel.generic_string();
+
+		return path.filename().string();
+	}
+}
 
 std::string BasicTextFormatter::Format(const Entry &entry) const
 {
@@ -26,15 +46,15 @@ std::string BasicTextFormatter::Format(const Entry &entry) const
 
 std::string BasicTextFormatter::GetSourceLocation(const Entry &entry) const
 {
-	if (!entry.location.has_value() || entry.level != Entry::Level::Debug)
-		return "";
+	if (!entry.location.has_value())
+		return {};
 
 	std::source_location srcloc = entry.location.value();
 
 	return std::format(
-		"\n    >> {}\n    >> {}({},{})",
+		"\n\t>> {}\n\t>> {}({},{})",
 		srcloc.function_name(),
-		srcloc.file_name(),
+		NormalizeFileName(srcloc.file_name()),
 		srcloc.line(),
 		srcloc.column()
 	);
@@ -43,21 +63,31 @@ std::string BasicTextFormatter::GetSourceLocation(const Entry &entry) const
 std::string BasicTextFormatter::GetStacktrace(const Entry &entry) const
 {
 	if (!entry.stacktrace.has_value() || entry.stacktrace.value().empty())
-		return "";
+		return {};
 
-	std::stacktrace traces = entry.stacktrace.value();
+	auto &traces = *entry.stacktrace;
 
-	std::stringstream sstream;
+	constexpr std::string_view separator = "\n------------------------------------------------------------";
 
-	sstream << "\n------------------------------------------------------------";
+	std::string out;
+
+	constexpr std::size_t CHARS_PER_STACKTRACE = 160;
+	out.reserve(separator.size() + (traces.size() * CHARS_PER_STACKTRACE));
+	out.append(separator);
+
+	auto inserter = std::back_inserter(out);
 
 	for (const auto &trace : traces)
 	{
-		sstream
-			<< "\n    >> " << trace.source_file() << "(" << trace.source_line() << ")"
-			<< "\n    >> " << trace.description()
-			<< "\n------------------------------------------------------------";
+		std::format_to(
+			inserter,
+			"\n\t>> {}({})\n\t>> {}{}",
+			NormalizeFileName(std::move(trace.source_file())),
+			trace.source_line(),
+			trace.description(),
+			separator
+		);
 	}
 
-	return sstream.str();
+	return out;
 }

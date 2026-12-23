@@ -15,6 +15,8 @@ add_executable(NetCache)
 
 set_property(TARGET NetCache PROPERTY CXX_STANDARD 23)
 
+target_compile_definitions(NetCache PRIVATE PROJECT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+
 # Set the NetCache version
 target_compile_definitions(NetCache PRIVATE NETCACHE_VERSION=1)
 
@@ -140,6 +142,7 @@ set_target_properties(NetCache PROPERTIES COMPILE_WARNING_AS_ERROR ON)
 # Set up all the compiler options here
 # MSVC compiler options
 if(MSVC)
+	# For external libraries
 	target_compile_options(NetCache PRIVATE
 		"/external:W0"
 		"/external:anglebrackets"
