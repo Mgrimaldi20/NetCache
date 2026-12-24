@@ -4,7 +4,6 @@
 #include <variant>
 #include <string>
 #include <shared_mutex>
-#include <functional>
 #include <expected>
 #include <string_view>
 #include <cstdint>
@@ -46,14 +45,12 @@ public:
 	void Set(Cvar::CvarValue val);
 
 	template<typename T>
-	std::expected<const std::reference_wrapper<const T>, std::string_view> Get() const;
+	std::expected<T, std::string_view> Get() const;
 
 	template<Concepts::ValidVisitor ...Visitor>
-	decltype(auto) Visit(Visitor && ...v) const;
+	void Visit(Visitor && ...v) const;
 
 private:
-	const Cvar::CvarValue &Get() const;
-
 	Cvar::CvarValue value;
 	Cvar::Flags flags;
 
@@ -61,23 +58,27 @@ private:
 };
 
 template<typename T>
-std::expected<const std::reference_wrapper<const T>, std::string_view> Cvar::Get() const
+std::expected<T, std::string_view> Cvar::Get() const
 {
-	if (auto *val = std::get_if<T>(Get()))
-		return val;
+	std::shared_lock lock(mtx);
+
+	if (const auto *val = std::get_if<T>(&value))
+		return *val;
 
 	return "Unable to get value from Cvar variant: Type mismatch";
 }
 
 template<Concepts::ValidVisitor ...Visitor>
-inline decltype(auto) Cvar::Visit(Visitor && ...v) const
+inline void Cvar::Visit(Visitor && ...v) const
 {
 	struct Overloaded : std::decay_t<Visitor>...
 	{
 		using std::decay_t<Visitor>::operator()...;
 	};
 
-	return std::visit(Overloaded{ std::forward<Visitor>(v)... }, Get());
+	std::shared_lock lock(mtx);
+
+	std::visit(Overloaded{ std::forward<Visitor>(v)... }, value);
 }
 
 template<>

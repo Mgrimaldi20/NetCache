@@ -8,10 +8,10 @@ Cvar::Cvar(Cvar::CvarValue value, Cvar::Flags flags)
 }
 
 Cvar::Cvar(Cvar &&other) noexcept
+	: flags(other.flags)
 {
 	std::unique_lock lock(other.mtx);
 	value = std::move(other.value);
-	flags = std::move(other.flags);
 }
 
 Cvar &Cvar::operator=(Cvar &&other) noexcept
@@ -19,8 +19,9 @@ Cvar &Cvar::operator=(Cvar &&other) noexcept
 	if (this != &other)
 	{
 		std::scoped_lock lock(mtx, other.mtx);
+
 		value = std::move(other.value);
-		flags = std::move(other.flags);
+		flags = other.flags;
 	}
 
 	return *this;
@@ -30,10 +31,4 @@ void Cvar::Set(Cvar::CvarValue val)
 {
 	std::unique_lock lock(mtx);
 	value = std::move(val);
-}
-
-const Cvar::CvarValue &Cvar::Get() const
-{
-	std::shared_lock lock(mtx);
-	return value;
 }
