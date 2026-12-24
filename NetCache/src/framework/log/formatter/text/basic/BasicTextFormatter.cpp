@@ -9,21 +9,9 @@
 
 #include "BasicTextFormatter.h"
 
-namespace
+BasicTextFormatter::BasicTextFormatter(const FormatterConfig &fmtcfg)
+	: root(fmtcfg.srcroot)
 {
-	constexpr std::string NormalizeFileName(std::filesystem::path path)
-	{
-		if (path.empty())
-			return {};
-
-		std::filesystem::path root(PROJECT_SOURCE_DIR);
-
-		auto rel = path.lexically_relative(root);
-		if (!rel.empty() && rel.native()[0] != '.')
-			return rel.generic_string();
-
-		return path.filename().string();
-	}
 }
 
 std::string BasicTextFormatter::Format(const Entry &entry) const
@@ -42,6 +30,22 @@ std::string BasicTextFormatter::Format(const Entry &entry) const
 		GetSourceLocation(entry),
 		GetStacktrace(entry)
 	);
+}
+
+constexpr std::string BasicTextFormatter::NormalizeFileName(std::filesystem::path path) const
+{
+	if (path.empty())
+		return {};
+
+	if (root.empty())
+		return path.filename().string();
+
+	auto rel = path.lexically_normal().lexically_relative(root.lexically_normal());
+
+	if (!rel.empty() && *rel.begin() != ".." && !rel.is_absolute())
+		return rel.generic_string();
+
+	return path.filename().string();
 }
 
 std::string BasicTextFormatter::GetSourceLocation(const Entry &entry) const

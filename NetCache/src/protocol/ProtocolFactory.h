@@ -6,6 +6,13 @@
 #include "Framer.h"
 #include "Parser.h"
 
+/*
+* Class: ProtocolFactory
+* Abstract interface to create the implementations for the Framer and Parser.
+* 
+*	CreateFramer: Creates a concrete Framer instance
+*	CreateParser: Creates a concrete Parser instance
+*/
 class ProtocolFactory
 {
 public:

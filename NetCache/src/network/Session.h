@@ -39,7 +39,7 @@ public:
 		std::unique_ptr<Parser> parser,
 		std::shared_ptr<Log> log,
 		std::size_t buffercap,
-		DisconnectCallbackFn DscCbFn = nullptr
+		DisconnectCallbackFn DscCbFn = {}
 	);
 
 	virtual ~Session();

@@ -7,6 +7,14 @@
 
 #include "protocol/ProtocolFactory.h"
 
+/*
+* Class: ProtocolFactory
+* Implementation of the ProtocolFactory for the NetCache protocol.
+* Creates the Framer and Parser to deal with NC commands.
+*
+*	CreateFramer: Creates a concrete Framer instance for NetCache
+*	CreateParser: Creates a concrete Parser instance for NetCache
+*/
 class ProtocolFactoryImpl : public ProtocolFactory
 {
 public:

@@ -9,12 +9,14 @@
 #include <functional>
 #include <thread>
 #include <ranges>
+#include <filesystem>
 
 #include "framework/log/Log.h"
 #include "framework/log/driver/Driver.h"
 #include "framework/log/entry/Entry.h"
 #include "framework/log/sink/console/ConsoleSink.h"
 #include "framework/log/sink/file/FileSink.h"
+#include "framework/log/formatter/config/FormatterConfig.h"
 #include "framework/log/formatter/text/basic/BasicTextFormatter.h"
 #include "framework/log/policy/level/LevelPolicy.h"
 #include "framework/log/policy/trace/StacktracePolicy.h"
@@ -35,6 +37,10 @@
 #include "network/Server.h"
 #include "network/Asio.h"
 
+#ifndef NETCACHE_SOURCE_DIR
+#define NETCACHE_SOURCE_DIR __FILE__
+#endif
+
 constexpr asio::ip::port_type NET_DEFAULT_PORT = 5001;
 constexpr unsigned int NET_DEFAULT_THREADS = 2;
 
@@ -53,19 +59,24 @@ int main(int argc, char **argv)
 		std::shared_ptr<Policy> stracepolicy = std::make_shared<StacktracePolicy>(Entry::Level::Fatal);
 		std::shared_ptr<Policy> slpolicy = std::make_shared<SourceLocationPolicy>(Entry::Level::Debug);
 
+		FormatterConfig fmtcfg
+		{
+			.srcroot = std::filesystem::path(NETCACHE_SOURCE_DIR).parent_path()
+		};
+
 		std::shared_ptr<Log> log = std::make_shared<Log>(
 			"NetCache",
 			std::make_shared<Driver>(
 				"NetCacheMainLogDriver",
 				std::make_unique<ConsoleSink>(
-					std::make_unique<BasicTextFormatter>(),
+					std::make_unique<BasicTextFormatter>(fmtcfg),
 					levelpolicy,
 					stracepolicy,
 					slpolicy
 				),
 				std::make_unique<FileSink>(
 					"logs/NetCache.log",
-					std::make_unique<BasicTextFormatter>(),
+					std::make_unique<BasicTextFormatter>(fmtcfg),
 					levelpolicy,
 					stracepolicy,
 					slpolicy

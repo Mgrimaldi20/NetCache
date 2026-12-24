@@ -1,6 +1,7 @@
 #ifndef NETCACHE_FRAMEWORK_LOG_FORMATTER_TEXT_BASIC_BASICTEXTFORMATTER_H
 #define NETCACHE_FRAMEWORK_LOG_FORMATTER_TEXT_BASIC_BASICTEXTFORMATTER_H
 
+#include "framework/log/formatter/config/FormatterConfig.h"
 #include "framework/log/formatter/text/TextFormatter.h"
 
 /*
@@ -13,14 +14,18 @@
 class BasicTextFormatter : public TextFormatter
 {
 public:
-	BasicTextFormatter() = default;
+	BasicTextFormatter(const FormatterConfig &fmtcfg);
 	virtual ~BasicTextFormatter() = default;
 
 	std::string Format(const Entry &entry) const override final;
 
 private:
+	constexpr std::string NormalizeFileName(std::filesystem::path path) const;
+
 	std::string GetSourceLocation(const Entry &entry) const;
 	std::string GetStacktrace(const Entry &entry) const;
+
+	std::filesystem::path root;
 };
 
 #endif

@@ -15,7 +15,7 @@ add_executable(NetCache)
 
 set_property(TARGET NetCache PROPERTY CXX_STANDARD 23)
 
-target_compile_definitions(NetCache PRIVATE PROJECT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_compile_definitions(NetCache PRIVATE NETCACHE_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 # Set the NetCache version
 target_compile_definitions(NetCache PRIVATE NETCACHE_VERSION=1)
@@ -73,6 +73,7 @@ target_sources(NetCache PRIVATE
 	"src/framework/log/sink/file/FileSink.cpp"
 	"src/framework/log/sink/console/ConsoleSink.h"
 	"src/framework/log/sink/console/ConsoleSink.cpp"
+	"src/framework/log/formatter/config/FormatterConfig.h"
 	"src/framework/log/formatter/text/TextFormatter.h"
 	"src/framework/log/formatter/text/basic/BasicTextFormatter.h"
 	"src/framework/log/formatter/text/basic/BasicTextFormatter.cpp"
