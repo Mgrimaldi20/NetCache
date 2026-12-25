@@ -104,11 +104,15 @@ CvarSystem &CvarSystem::Register(std::string name, Cvar defvalue)
 
 	const auto FormatVal = [](const Cvar &val)
 	{
-		return val.Visit(
-			[](const bool b) { return std::string(b ? "true" : "false"); },
-			[](const auto scalar) { return std::to_string(scalar); },
-			[](const std::string &s) { return s; }
+		std::string out;
+
+		val.Visit(
+			[&](const bool b) { out = b ? "true" : "false"; },
+			[&](const auto scalar) { out = std::to_string(scalar); },
+			[&](const std::string &s) { out = s; }
 		);
+
+		return out;
 	};
 
 	if (inserted)
