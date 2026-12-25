@@ -7,6 +7,7 @@
 #include <expected>
 #include <string_view>
 #include <cstdint>
+#include <stdexcept>
 
 #include "Bitmask.h"
 #include "Concepts.h"
@@ -51,6 +52,32 @@ public:
 	void Visit(Visitor && ...v) const;
 
 private:
+	struct VisitFrame
+	{
+		const Cvar *owner;
+		const VisitFrame *prev;
+	};
+
+	class VisitGuard
+	{
+	public:
+		explicit VisitGuard(const Cvar &owner);
+		~VisitGuard();
+
+		VisitGuard(const VisitGuard &) = delete;
+		VisitGuard &operator=(const VisitGuard &) = delete;
+		VisitGuard(VisitGuard &&) = delete;
+		VisitGuard &operator=(VisitGuard &&) = delete;
+
+	private:
+		VisitFrame frame;
+	};
+
+	static constexpr std::string_view REC_ERR_MSG = "Cannot access Cvars recursively";
+	static inline thread_local const VisitFrame *active = nullptr;
+
+	void AssertNotVisiting() const;
+
 	Cvar::CvarValue value;
 	Cvar::Flags flags;
 
@@ -60,6 +87,8 @@ private:
 template<typename T>
 std::expected<T, std::string_view> Cvar::Get() const
 {
+	AssertNotVisiting();
+
 	std::shared_lock lock(mtx);
 
 	if (const auto *val = std::get_if<T>(&value))
@@ -76,12 +105,14 @@ inline void Cvar::Visit(Visitor && ...v) const
 		using std::decay_t<Visitor>::operator()...;
 	};
 
+	VisitGuard(*this);
+
 	std::shared_lock lock(mtx);
 
 	std::visit(Overloaded{ std::forward<Visitor>(v)... }, value);
 }
 
 template<>
-struct Bitmask::EnableBitmaskOperators<Cvar::Flags> : std::true_type {};
+struct Bitmask::EnableBitmaskOperators<Cvar::Flags> : std::true_type{};
 
 #endif

@@ -32,3 +32,29 @@ void Cvar::Set(Cvar::CvarValue val)
 	std::unique_lock lock(mtx);
 	value = std::move(val);
 }
+
+void Cvar::AssertNotVisiting() const
+{
+	for (auto *curr=active; curr!=nullptr; curr=curr->prev)
+	{
+		if (curr->owner == this)
+			throw std::logic_error(std::string(REC_ERR_MSG));
+	}
+}
+
+Cvar::VisitGuard::VisitGuard(const Cvar &owner)
+	: frame{ &owner, active }
+{
+	for (auto *curr=active; curr!=nullptr; curr=curr->prev)
+	{
+		if (curr->owner == &owner)
+			throw std::logic_error(std::string(REC_ERR_MSG));
+	}
+
+	active = &frame;
+}
+
+Cvar::VisitGuard::~VisitGuard()
+{
+	active = frame.prev;
+}

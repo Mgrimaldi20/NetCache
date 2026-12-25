@@ -8,7 +8,7 @@
 namespace Bitmask
 {
 	template<typename T>
-	struct EnableBitmaskOperators : public std::false_type {};
+	struct EnableBitmaskOperators : public std::false_type{};
 
 	template<typename T>
 	inline constexpr bool HasFlag(T value, T flag) noexcept requires EnableBitmaskOperators<T>::value
