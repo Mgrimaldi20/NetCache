@@ -27,7 +27,11 @@ Session::Session(
 	DscCbFn(std::move(DscCbFn)),
 	closing(false)
 {
-	log->Info("New session started with Client: {}", GetAddr());
+	asio::error_code ec;
+	const auto &ep = this->socket.remote_endpoint(ec);
+	address = ec ? "unknown" : ep.address().to_string();
+
+	this->log->Info("New session started with Client: {}", GetAddr());
 }
 
 Session::~Session()
@@ -66,12 +70,10 @@ void Session::Close()
 
 std::string_view Session::GetAddr()
 {
-	asio::error_code ec;
-	const auto &ep = socket.remote_endpoint(ec);
-	return ec ? "unknown" : ep.address().to_string();
+	return address;
 }
 
-void Session::Send(std::string message)
+void Session::Send(std::shared_ptr<const std::string> message)
 {
 	if (!writechannel.try_send(asio::error_code{}, std::move(message)))
 		log->Error("Write channel full or closed, dropping message");
@@ -83,7 +85,7 @@ asio::awaitable<bool> Session::AsyncSend(std::string message)
 
 	co_await writechannel.async_send(
 		asio::error_code{},
-		std::move(message),
+		std::make_shared<const std::string>(std::move(message)),
 		asio::redirect_error(asio::use_awaitable, ec)
 	);
 
@@ -147,7 +149,7 @@ asio::awaitable<void> Session::Writer()
 {
 	try
 	{
-		std::vector<std::string> batch;
+		std::vector<std::shared_ptr<const std::string>> batch;
 		std::vector<asio::const_buffer> buffers;
 
 		std::size_t maxbatchsize = 64;
@@ -162,7 +164,7 @@ asio::awaitable<void> Session::Writer()
 			batch.clear();
 			buffers.clear();
 
-			std::string message = co_await writechannel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
+			std::shared_ptr<const std::string> message = co_await writechannel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
 
 			if (ec == asio::error::operation_aborted || ec == asio::experimental::error::channel_closed)
 				break;
@@ -174,7 +176,7 @@ asio::awaitable<void> Session::Writer()
 
 			while (batch.size() < maxbatchsize)
 			{
-				bool more = writechannel.try_receive([&](asio::error_code recvec, std::string msg)
+				bool more = writechannel.try_receive([&](asio::error_code recvec, std::shared_ptr<const std::string> msg)
 				{
 					if (!recvec)
 						batch.push_back(std::move(msg));
@@ -188,8 +190,8 @@ asio::awaitable<void> Session::Writer()
 
 			for (const auto &msg : batch)
 			{
-				buffers.push_back(asio::buffer(msg));
-				totalbytes += msg.size();
+				buffers.push_back(asio::buffer(*msg));
+				totalbytes += msg->size();
 			}
 
 			co_await asio::async_write(socket, buffers, asio::redirect_error(asio::use_awaitable, ec));
@@ -205,11 +207,11 @@ asio::awaitable<void> Session::Writer()
 				batch.size(),
 				GetAddr(),
 				totalbytes,
-				batch | std::views::transform([](const std::string &msg)
+				batch | std::views::transform([](const std::shared_ptr<const std::string> &msg)
 				{
 					return std::span<const std::uint8_t>(
-						reinterpret_cast<const std::uint8_t *>(msg.data()),
-						msg.size()
+						reinterpret_cast<const std::uint8_t *>(msg->data()),
+						msg->size()
 					);
 				})
 			);

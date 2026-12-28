@@ -48,7 +48,7 @@ public:
 	void Close();
 
 	std::string_view GetAddr() override final;
-	void Send(std::string message) override final;
+	void Send(std::shared_ptr<const std::string> message) override final;
 
 private:
 	asio::awaitable<bool> AsyncSend(std::string message);
@@ -56,7 +56,7 @@ private:
 	asio::awaitable<void> Reader();
 	asio::awaitable<void> Writer();
 
-	asio::experimental::concurrent_channel<void(asio::error_code, std::string)> writechannel;
+	asio::experimental::concurrent_channel<void(asio::error_code, std::shared_ptr<const std::string>)> writechannel;
 
 	asio::ip::tcp::socket socket;
 	std::shared_ptr<CmdDispatcher> dispatcher;
@@ -67,6 +67,8 @@ private:
 	DisconnectCallbackFn DscCbFn;
 
 	std::atomic<bool> closing;
+
+	std::string address;
 };
 
 #endif

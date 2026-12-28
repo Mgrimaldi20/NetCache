@@ -89,6 +89,8 @@ target_sources(NetCache PRIVATE
 	"src/network/Asio.cpp"
 	"src/network/Server.h"
 	"src/network/Server.cpp"
+	"src/network/Channel.h"
+	"src/network/Channel.cpp"
 	"src/network/Client.h"
 	"src/network/Session.h"
 	"src/network/Session.cpp"
