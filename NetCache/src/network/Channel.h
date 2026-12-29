@@ -5,6 +5,7 @@
 #include <unordered_set>
 #include <memory>
 #include <shared_mutex>
+#include <cstdint>
 
 #include "framework/log/Log.h"
 
@@ -19,6 +20,7 @@
 *	Join: Add a client to a channel
 *	Leave: Remove a client from a channel
 *	Broadcast: Send a message to all clients connected to the channel
+*	GetNumClients: Returns the number of clients connected to the channel
 */
 class Channel
 {
@@ -31,8 +33,11 @@ public:
 
 	void Broadcast(std::shared_ptr<const std::string> message);
 
+	std::size_t GetNumClients() const;
+
 private:
 	mutable std::shared_mutex mtx;
+
 	std::unordered_set<std::shared_ptr<Client>> clients;
 
 	std::string channelname;

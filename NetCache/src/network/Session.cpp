@@ -164,7 +164,9 @@ asio::awaitable<void> Session::Writer()
 			batch.clear();
 			buffers.clear();
 
-			std::shared_ptr<const std::string> message = co_await writechannel.async_receive(asio::redirect_error(asio::use_awaitable, ec));
+			std::shared_ptr<const std::string> message = co_await writechannel.async_receive(
+				asio::redirect_error(asio::use_awaitable, ec)
+			);
 
 			if (ec == asio::error::operation_aborted || ec == asio::experimental::error::channel_closed)
 				break;
@@ -176,7 +178,10 @@ asio::awaitable<void> Session::Writer()
 
 			while (batch.size() < maxbatchsize)
 			{
-				bool more = writechannel.try_receive([&](asio::error_code recvec, std::shared_ptr<const std::string> msg)
+				bool more = writechannel.try_receive([&](
+					asio::error_code recvec,
+					std::shared_ptr<const std::string> msg
+				)
 				{
 					if (!recvec)
 						batch.push_back(std::move(msg));

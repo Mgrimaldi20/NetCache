@@ -57,6 +57,7 @@ CvarSystem::~CvarSystem()
 	auto RemoveFile = [&](const std::filesystem::path &fp, std::error_code &ec)
 	{
 		std::filesystem::remove(fp, ec);
+
 		if (ec)
 		{
 			log->Error(
@@ -156,6 +157,7 @@ void CvarSystem::Deserialize(std::istream &istrm)
 			continue;
 
 		std::size_t nvspos = lineview.find_first_of('=');
+
 		if (nvspos == std::string_view::npos)
 			continue;
 

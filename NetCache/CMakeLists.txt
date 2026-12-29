@@ -91,6 +91,8 @@ target_sources(NetCache PRIVATE
 	"src/network/Server.cpp"
 	"src/network/Channel.h"
 	"src/network/Channel.cpp"
+	"src/network/ChannelManager.h"
+	"src/network/ChannelManager.cpp"
 	"src/network/Client.h"
 	"src/network/Session.h"
 	"src/network/Session.cpp"

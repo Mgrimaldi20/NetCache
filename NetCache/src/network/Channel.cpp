@@ -35,7 +35,7 @@ void Channel::Leave(std::shared_ptr<Client> client)
 	std::unique_lock lock(mtx);
 
 	if (clients.erase(client) > 0)
-		log->Info("Client: {} has joined Channel: {}", client->GetAddr(), channelname);
+		log->Info("Client: {} has left Channel: {}", client->GetAddr(), channelname);
 }
 
 void Channel::Broadcast(std::shared_ptr<const std::string> message)
@@ -43,10 +43,15 @@ void Channel::Broadcast(std::shared_ptr<const std::string> message)
 	if (!message)
 		return;
 
-	log->Debug("Broadcasting on Channel: {} :: {}", channelname, *message);
-
 	std::shared_lock lock(mtx);
 
 	for (const auto &client : clients)
 		client->Send(message);
+}
+
+std::size_t Channel::GetNumClients() const
+{
+	std::shared_lock lock(mtx);
+
+	return clients.size();
 }
