@@ -31,7 +31,7 @@ public:
 	void Join(std::shared_ptr<Client> client);
 	void Leave(std::shared_ptr<Client> client);
 
-	void Broadcast(std::shared_ptr<const std::string> message);
+	void Broadcast(Client::PayloadType message);
 
 	std::size_t GetNumClients() const;
 

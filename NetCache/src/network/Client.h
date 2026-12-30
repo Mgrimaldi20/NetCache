@@ -16,11 +16,13 @@
 class Client
 {
 public:
+	using PayloadType = std::shared_ptr<const std::string>;
+
 	Client() = default;
 	virtual ~Client() = default;
 
 	virtual std::string_view GetAddr() = 0;
-	virtual void Send(std::shared_ptr<const std::string> message) = 0;
+	virtual void Send(Client::PayloadType message) = 0;
 };
 
 #endif

@@ -38,7 +38,7 @@ void Channel::Leave(std::shared_ptr<Client> client)
 		log->Info("Client: {} has left Channel: {}", client->GetAddr(), channelname);
 }
 
-void Channel::Broadcast(std::shared_ptr<const std::string> message)
+void Channel::Broadcast(Client::PayloadType message)
 {
 	if (!message)
 		return;

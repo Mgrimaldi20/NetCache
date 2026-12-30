@@ -32,7 +32,7 @@ public:
 	ChannelManager(std::shared_ptr<Log> log);
 	~ChannelManager();
 
-	bool Publish(std::string_view channelname, std::shared_ptr<const std::string> message);
+	bool Publish(std::string_view channelname, Client::PayloadType message);
 	void Subscribe(const std::string &channelname, std::shared_ptr<Client> client);
 	void Unsubscribe(std::string_view channelname, const std::shared_ptr<Client> &client);
 

@@ -73,7 +73,7 @@ std::string_view Session::GetAddr()
 	return address;
 }
 
-void Session::Send(std::shared_ptr<const std::string> message)
+void Session::Send(Client::PayloadType message)
 {
 	if (!writechannel.try_send(asio::error_code{}, std::move(message)))
 		log->Error("Write channel full or closed, dropping message");
@@ -149,7 +149,7 @@ asio::awaitable<void> Session::Writer()
 {
 	try
 	{
-		std::vector<std::shared_ptr<const std::string>> batch;
+		std::vector<Client::PayloadType> batch;
 		std::vector<asio::const_buffer> buffers;
 
 		std::size_t maxbatchsize = 64;
@@ -164,7 +164,7 @@ asio::awaitable<void> Session::Writer()
 			batch.clear();
 			buffers.clear();
 
-			std::shared_ptr<const std::string> message = co_await writechannel.async_receive(
+			Client::PayloadType message = co_await writechannel.async_receive(
 				asio::redirect_error(asio::use_awaitable, ec)
 			);
 
@@ -178,10 +178,7 @@ asio::awaitable<void> Session::Writer()
 
 			while (batch.size() < maxbatchsize)
 			{
-				bool more = writechannel.try_receive([&](
-					asio::error_code recvec,
-					std::shared_ptr<const std::string> msg
-				)
+				bool more = writechannel.try_receive([&](asio::error_code recvec, Client::PayloadType msg)
 				{
 					if (!recvec)
 						batch.push_back(std::move(msg));
@@ -212,7 +209,7 @@ asio::awaitable<void> Session::Writer()
 				batch.size(),
 				GetAddr(),
 				totalbytes,
-				batch | std::views::transform([](const std::shared_ptr<const std::string> &msg)
+				batch | std::views::transform([](const Client::PayloadType &msg)
 				{
 					return std::span<const std::uint8_t>(
 						reinterpret_cast<const std::uint8_t *>(msg->data()),

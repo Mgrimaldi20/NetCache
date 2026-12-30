@@ -14,7 +14,7 @@ ChannelManager::~ChannelManager()
 	log->Info("Shutting down the Channel Manager");
 }
 
-bool ChannelManager::Publish(std::string_view channelname, std::shared_ptr<const std::string> message)
+bool ChannelManager::Publish(std::string_view channelname, Client::PayloadType message)
 {
 	if (!message)
 		return false;
@@ -54,7 +54,7 @@ void ChannelManager::Subscribe(const std::string &channelname, std::shared_ptr<C
 	it->second->Join(std::move(client));
 }
 
-void ChannelManager::Unsubscribe(std::string_view channelname, const std::shared_ptr<Client>&client)
+void ChannelManager::Unsubscribe(std::string_view channelname, const std::shared_ptr<Client> &client)
 {
 	if (!client)
 		return;
@@ -82,7 +82,7 @@ void ChannelManager::Unsubscribe(std::string_view channelname, const std::shared
 	}
 }
 
-void ChannelManager::RemoveClient(const std::shared_ptr<Client>&client)
+void ChannelManager::RemoveClient(const std::shared_ptr<Client> &client)
 {
 	if (!client)
 		return;
